@@ -126,6 +126,17 @@ select{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:8p
 .star{border:none;background:none;font-size:20px;line-height:1;color:var(--ink-3);cursor:pointer;padding:2px 4px}
 .star[aria-pressed="true"]{color:var(--warn)}
 .empty{padding:28px 4px;color:var(--ink-2);text-align:center}
+.foldrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:12px}
+.foldrow .note{width:100%;margin:2px 0 0}
+#foldLbl::after{content:" ▾"} [aria-expanded="true"]>#foldLbl::after{content:" ▴"}
+.hlp summary{font-size:12.5px;color:var(--ink-2);cursor:pointer;padding:4px 0}
+.cmore{display:none;gap:8px}
+.full .cmore,.card.open .cmore{display:grid}
+.mbtn{justify-self:start;border:none;background:none;padding:6px 8px 6px 0;font-size:12.5px;font-weight:700;color:var(--ai);cursor:pointer}
+.mbtn::after{content:" ▾"} .card.open .mbtn::after{content:" ▴"}
+.full .mbtn{display:none}
+.mbtn:focus-visible,.ckn:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.ckn{border:none;background:none;padding:0;font:inherit;font-weight:700;color:var(--ai);cursor:pointer}
 .cbar{display:grid;gap:8px;padding-bottom:12px}
 .spanrow{padding-bottom:10px}
 .period{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:2px;gap:2px;justify-self:start}
@@ -142,7 +153,6 @@ select{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:8p
 .cbar .chipbtn{white-space:nowrap;flex:none}
 .ccard{padding:12px 12px 8px}
 .cks{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--ink-2);margin:2px 0 6px}
-.cks b{width:100%;font-size:13px;color:var(--ai)}
 .cks .ng{color:var(--ink-3)}
 .cstats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--ink-2)}
 .cstats b{font-family:var(--f-num);font-weight:600;color:var(--ink)}
@@ -464,6 +474,11 @@ table.lottotal th,table.lottotal td{text-align:center}
   <div class="summary" id="summaryRow">
     <span class="big num" id="hits">–</span><span class="sub" id="hitsSub">銘柄が条件に合っています</span>
   </div>
+  <div class="foldrow" id="foldRow" hidden>
+    <button class="chipbtn" id="foldBtn" aria-expanded="false"><span id="foldLbl">絞り込み</span></button>
+    <button class="chipbtn" id="fullBtn" aria-pressed="false">くわしく表示</button>
+    <p class="note" id="foldSum"></p>
+  </div>
   <div class="crow spanrow" id="spanRow"><span class="clab">期間</span><div class="seg period" id="spanSeg" role="group" aria-label="チャートの期間">
     <button class="chipbtn" data-v="10">10年</button><button class="chipbtn" data-v="5">5年</button><button class="chipbtn" data-v="2">2年</button><button class="chipbtn" data-v="1">1年</button></div></div>
   <div class="cbar" id="popBar" hidden>
@@ -484,7 +499,7 @@ table.lottotal th,table.lottotal td{text-align:center}
     <div class="crow"><span class="clab">歪み</span><div class="seg" data-m="pdlv">
       <button class="chipbtn" data-v="hi">高い</button><button class="chipbtn" data-v="mid">中くらい</button><button class="chipbtn" data-v="lo">低い</button></div></div>
     <div class="crow"><span class="clab">財務</span><div class="seg"><button class="chipbtn" id="pSafe" aria-pressed="false">潰れにくい会社だけ</button></div></div>
-    <p class="note" style="margin:0">対象を選ばなければ全銘柄を表示します(選んだボタンをもう一度押すと解除)。人気・有名株はTOPIXの規模区分で選んでいます。Core30は日本を代表する30社、TOPIX100はそれに大型株70社を加えたもの、TOPIX500はさらに中型の主要株400社を加えたものです。「潰れにくい会社だけ」は自己資本比率40%以上で、赤字予想ではない会社です。歪み(会社のせいではなく環境のせいで下がっている可能性)は複数選べ、何も選ばなければすべて表示します。</p>
+    <details class="hlp"><summary>この画面の見方</summary><p class="note" style="margin:0">対象を選ばなければ全銘柄を表示します(選んだボタンをもう一度押すと解除)。人気・有名株はTOPIXの規模区分で選んでいます。Core30は日本を代表する30社、TOPIX100はそれに大型株70社を加えたもの、TOPIX500はさらに中型の主要株400社を加えたものです。「潰れにくい会社だけ」は自己資本比率40%以上で、赤字予想ではない会社です。歪み(会社のせいではなく環境のせいで下がっている可能性)は複数選べ、何も選ばなければすべて表示します。</p></details>
   </div>
   <div class="cbar" id="chartBar">
     <div class="crow"><span class="clab"><span class="spanY">10</span>年位置</span><div class="seg" data-k="cpos">
@@ -500,7 +515,7 @@ table.lottotal th,table.lottotal td{text-align:center}
       <label>上限<input type="range" data-pxe="hi" min="1" max="14" step="1" aria-label="株価の上限"></label></div></div>
     <div class="crow"><span class="clab">歪み</span><div class="seg" data-m="cdlv">
       <button class="chipbtn" data-v="hi">高い</button><button class="chipbtn" data-v="mid">中くらい</button><button class="chipbtn" data-v="lo">低い</button></div></div>
-    <p class="note" style="margin:0"><span class="spanY">10</span>年の安値に近い順に並べています。「谷」は株価が25%以上戻した底のことで、回数が多いほど上げ下げを繰り返す「うねり」型です。歪みは複数選べ、何も選ばなければすべて表示します。</p>
+    <details class="hlp"><summary>この画面の見方</summary><p class="note" style="margin:0"><span class="spanY">10</span>年の安値に近い順に並べています。「谷」は株価が25%以上戻した底のことで、回数が多いほど上げ下げを繰り返す「うねり」型です。歪みは複数選べ、何も選ばなければすべて表示します。</p></details>
   </div>
   <div class="cbar" id="sectBar" hidden>
     <div class="crow"><span class="clab">局面</span><div class="seg" id="sPhase"></div></div>
@@ -517,7 +532,7 @@ table.lottotal th,table.lottotal td{text-align:center}
     <div class="crow"><span class="clab">歪み</span><div class="seg" data-m="sdlv">
       <button class="chipbtn" data-v="hi">高い</button><button class="chipbtn" data-v="mid">中くらい</button><button class="chipbtn" data-v="lo">低い</button></div></div>
     <div class="crow"><span class="clab">絞り込み</span><div class="seg"><button class="chipbtn" id="sSafe" aria-pressed="true">赤字の会社を外す</button><button class="chipbtn" id="sWave" aria-pressed="false">うねり型だけ</button></div></div>
-    <p class="note" style="margin:0" id="sNote"></p>
+    <details class="hlp"><summary>この画面の見方</summary><p class="note" style="margin:0" id="sNote"></p></details>
   </div>
   <div class="list" id="list"></div>
   <div id="lotsView" hidden></div>
@@ -883,15 +898,18 @@ function renderChartList(){
       </div>
       <div class="cstats">
         <span>${Y()}位置 <b>${pct(s.pos)}</b></span>
+        ${distStat(s)}
+        ${earnBrief(s)}
+      </div>
+      ${priceChart(s, true)}
+      <button type="button" class="mbtn" data-more aria-expanded="false">くわしく</button>
+      <div class="cmore"><div class="cstats">
         ${s.eq!=null?`<span>自己資本 <b>${pct(s.eq)}</b></span>`:""}
         <span>年間配当(予) <b>${divYen(s.dv)}</b></span>
         <span>信用倍率 <b>${s.mr!=null ? fx(s.mr,2)+"倍" : s.ml!=null ? "売り残なし" : "–"}</b></span>
         <span>出来高 <b>${man(s.vo)}</b>${s.vd?`<small class="vd">(${esc(s.vd.slice(5).replace("-","/"))})</small>`:""}</span>
         ${mcStat(s)}
-        ${distStat(s)}
-        ${earnBrief(s)}
-      </div>
-      ${priceChart(s, true)}
+      </div></div>
     </div>`, 12);
 }
 
@@ -939,17 +957,20 @@ function renderSect(){
         </div>
         <button class="star" data-star="${esc(s.c)}" aria-pressed="${watch.has(s.c)}" aria-label="ウォッチ">★</button>
       </div>
-      <div class="cks"><b>6項目中 ${n}</b>${ck.map(([l, v]) => `<span class="${v ? "" : "ng"}">${v ? "✓" : v == null ? "–" : "✕"} ${l}</span>`).join("")}</div>
       <div class="cstats">
+        <button type="button" class="ckn" data-more>6項目中 ${n}</button>
         <span>10年位置 <b>${pct(s.pos)}</b></span>
-        ${s.eq!=null?`<span>自己資本 <b>${pct(s.eq)}</b></span>`:""}
-        <span>年間配当(予) <b>${divYen(s.dv)}</b></span>
-        <span>信用倍率 <b>${s.mr!=null ? fx(s.mr,2)+"倍" : s.ml!=null ? "売り残なし" : "–"}</b></span>
-        ${mcStat(s)}
         ${distStat(s)}
         ${earnBrief(s)}
       </div>
       ${priceChart(s, true)}
+      <button type="button" class="mbtn" data-more aria-expanded="false">くわしく</button>
+      <div class="cmore"><div class="cks">${ck.map(([l, v]) => `<span class="${v ? "" : "ng"}">${v ? "✓" : v == null ? "–" : "✕"} ${l}</span>`).join("")}</div><div class="cstats">
+        ${s.eq!=null?`<span>自己資本 <b>${pct(s.eq)}</b></span>`:""}
+        <span>年間配当(予) <b>${divYen(s.dv)}</b></span>
+        <span>信用倍率 <b>${s.mr!=null ? fx(s.mr,2)+"倍" : s.ml!=null ? "売り残なし" : "–"}</b></span>
+        ${mcStat(s)}
+      </div></div>
     </div>`, 12);
 }
 
@@ -999,14 +1020,17 @@ function renderPop(){
         <span class="drop">${cfg.pbase ? PBASE_NAME[cfg.pbase] + "の騰落" : "高値から"} <b>${spct(d,0)}</b></span>
         ${s.mc != null ? `<span class="drop">時価総額 <b>${oku(s.mc)}</b><small class="vd">(${cfg.pbase ? PBASE_NAME[cfg.pbase] + "で" : "高値から"} ${okuS(mcDrop(s, cfg.pbase))})</small></span>` : ""}
         <span>${Y()}位置 <b>${pct(s.pos)}</b></span>
-        ${s.eq!=null?`<span>自己資本 <b>${pct(s.eq)}</b></span>`:""}
-        <span>年間配当(予) <b>${divYen(s.dv)}</b></span>
-        <span>信用倍率 <b>${s.mr!=null ? fx(s.mr,2)+"倍" : s.ml!=null ? "売り残なし" : "–"}</b></span>
-        <span>出来高 <b>${man(s.vo)}</b>${s.vd?`<small class="vd">(${esc(s.vd.slice(5).replace("-","/"))})</small>`:""}</span>
         ${distStat(s)}
         ${earnBrief(s)}
       </div>
       ${priceChart(s, true)}
+      <button type="button" class="mbtn" data-more aria-expanded="false">くわしく</button>
+      <div class="cmore"><div class="cstats">
+        ${s.eq!=null?`<span>自己資本 <b>${pct(s.eq)}</b></span>`:""}
+        <span>年間配当(予) <b>${divYen(s.dv)}</b></span>
+        <span>信用倍率 <b>${s.mr!=null ? fx(s.mr,2)+"倍" : s.ml!=null ? "売り残なし" : "–"}</b></span>
+        <span>出来高 <b>${man(s.vo)}</b>${s.vd?`<small class="vd">(${esc(s.vd.slice(5).replace("-","/"))})</small>`:""}</span>
+      </div></div>
     </div>`; }).join("") +
     (rows.length > popLimit ? `<button class="btn backbig" id="popMore">次の${Math.min(50, rows.length - popLimit)}銘柄を表示(残り ${rows.length - popLimit} 銘柄)</button>` : "");
 }
@@ -1066,15 +1090,48 @@ const openSingle = () => {
 $("#searchInput").addEventListener("input", e => { searchQ = e.target.value; if (DATA) renderSearch(); });
 $("#searchInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing){ e.preventDefault(); e.target.blur(); openSingle(); } });
 
+/* ---------- 一覧をすっきり見せる ----------
+   絞り込みはたたんで今の設定だけを1行で出し、カードは要点だけにして残りは「くわしく」で開く。どちらも端末に覚えておく */
+let foldOpen = store.get("uneri.foldOpen", false), fullCards = store.get("uneri.fullCards", false);
+function foldSummary(){
+  const o = [], dl = {chart: cfg.cdlv, pop: cfg.pdlv, sect: cfg.sdlv}[view];
+  if (view === "chart"){
+    o.push(Y() + "チャート");
+    if (cfg.cpos < 100) o.push(`位置${cfg.cpos}%以下`);
+    if (cfg.cswBy[cfg.span]) o.push(`谷${cfg.cswBy[cfg.span]}回以上`);
+    if (cfg.campBy[cfg.span]) o.push(`値幅${Math.round(cfg.campBy[cfg.span] * 100)}%以上`);
+  } else if (view === "pop"){
+    o.push({1: "Core30", 2: "TOPIX100", 3: "TOPIX500", 9: "時価総額1兆円以上"}[cfg.ptier] || "全銘柄");
+    if (cfg.psafe) o.push("潰れにくい会社だけ");
+  } else {
+    o.push(`10年位置${cfg.spos}%以下`);
+    if (cfg.ssafe) o.push("赤字を除く");
+    if (cfg.swave) o.push("うねり型だけ");
+  }
+  if (cfg.mkt.length < DEFAULTS.mkt.length) o.push(cfg.mkt.join("と"));
+  if (pxTxt() !== "制限なし") o.push("株価" + pxTxt());
+  if (dl.length) o.push("歪み " + ["hi", "mid", "lo"].filter(k => dl.includes(k)).map(k => DLV_TXT[k]).join("か"));
+  return "いまの設定: " + o.join("・");
+}
+$("#foldBtn").addEventListener("click", () => { foldOpen = !foldOpen; store.set("uneri.foldOpen", foldOpen); render(); });
+$("#fullBtn").addEventListener("click", () => { fullCards = !fullCards; store.set("uneri.fullCards", fullCards); render(); });
+
 function render(){
   if (!DATA) return;
   if (paintObs){ paintObs.disconnect(); paintObs = null; }
   const srch = view === "search", lots = view === "lots", alerts = view === "alerts", own = lots || alerts;
   $("#searchBar").hidden = !srch;
-  $("#spanRow").hidden = srch || own || view === "sect";
+  const canFold = view === "chart" || view === "pop" || view === "sect", shut = canFold && !foldOpen;
+  $("#foldRow").hidden = !FIND[view] || srch;
+  $("#foldBtn").hidden = $("#foldSum").hidden = !canFold;
+  $("#foldBtn").setAttribute("aria-expanded", !shut);
+  $("#foldSum").textContent = canFold ? foldSummary() : "";
+  $("#fullBtn").setAttribute("aria-pressed", fullCards);
+  $("#list").classList.toggle("full", fullCards);
+  $("#spanRow").hidden = srch || own || view === "sect" || shut;
   $("#summaryRow").hidden = own;
-  $("#popBar").hidden = view !== "pop";
-  $("#sectBar").hidden = view !== "sect";
+  $("#popBar").hidden = view !== "pop" || shut;
+  $("#sectBar").hidden = view !== "sect" || shut;
   $("#tabsRow").hidden = !FIND[view];
   $("#list").hidden = own;
   $("#lotsView").hidden = !lots;
@@ -1082,7 +1139,7 @@ function render(){
   if (own){ $("#chartBar").hidden = true; if (lots && window.Lots) Lots.render(); if (alerts && window.Alerts) Alerts.render(); return; }
   if (srch){ $("#chartBar").hidden = true; return renderSearch(); }
   if (view === "pop"){ $("#chartBar").hidden = true; return renderPop(); }
-  $("#chartBar").hidden = view !== "chart";
+  $("#chartBar").hidden = view !== "chart" || shut;
   if (view === "sect") return renderSect();
   if (view === "chart") return renderChartList();
   if (view === "watch") return renderWatch();
@@ -1107,8 +1164,14 @@ function render(){
         <button class="star" data-star="${esc(s.c)}" aria-pressed="${watch.has(s.c)}" aria-label="ウォッチ">★</button>
         <div class="score"><b>${s._sc.score}</b><span class="bar"><i style="width:${s._sc.score}%"></i></span></div>
       </div>
+      <div class="cstats">
+        <span>${Y()}位置 <b>${pct(s.pos)}</b></span>
+        ${distStat(s)}
+        ${earnBrief(s)}
+      </div>
       ${sparkline(s)}
-      <div class="chips">${chipsFor(s)}</div>
+      <button type="button" class="mbtn" data-more aria-expanded="false">くわしく</button>
+      <div class="cmore"><div class="chips">${chipsFor(s)}</div></div>
     </div>`);
 }
 /* ---------- 底値の目安 ----------
@@ -2035,6 +2098,12 @@ $("#list").addEventListener("click", e=>{
     openDetail(j.closest(".card").dataset.c);
     const h = [...document.querySelectorAll("#dBody .sec h3")].find(x => x.textContent.startsWith(j.dataset.jump));
     if (h) requestAnimationFrame(() => h.closest(".sec").scrollIntoView({block: "start"}));
+    return;
+  }
+  const mo = e.target.closest("[data-more]");
+  if (mo){
+    const c = mo.closest(".card"), on = fullCards || c.classList.toggle("open");
+    c.querySelectorAll("[data-more]").forEach(b => b.setAttribute("aria-expanded", on));
     return;
   }
   const st = e.target.closest("[data-star]"); if (st){ e.stopPropagation(); toggleStar(st.dataset.star); return; }
