@@ -252,11 +252,87 @@ class Run(unittest.TestCase):
         self.assertEqual(notify.decode(notify.encode(v)), v)
 
 
+class Bottom(unittest.TestCase):
+    def stock(self, p, ph="down"):
+        # 下げ幅は -50%・-40%、直近の山は2000円 → 目安は 1,050〜1,150円
+        piv = [[0, "H", 1000], [5, "L", 500], [9, "H", 1500], [14, "L", 900], [20, "H", 2000]]
+        return {"c": "5555", "n": "底の会社", "p": p, "ph": ph, "ch": {"piv": piv}}
+
+    def keys(self, p, watch=(), lots=(), targets=None):
+        f = notify.stock_fields(self.stock(p))
+        return {i["key"]: i for i in notify.evaluate({"5555": f}, list(watch), list(lots), targets)}
+
+    def test_range(self):
+        self.assertEqual(notify.bottom_range(self.stock(1500)), [1050, 1150])
+        self.assertIsNone(notify.bottom_range(self.stock(1500, "up")))
+        self.assertIsNone(notify.bottom_range({"c": "1", "p": 100, "ph": "down"}))
+
+    def test_evaluate(self):
+        self.assertNotIn("5555:bottom", self.keys(1151, ["5555"]))
+        self.assertIn("に入りました", self.keys(1150, ["5555"])["5555:bottom"]["msg"])
+        self.assertIn("下回って", self.keys(1000, ["5555"])["5555:bottom"]["msg"])
+        lot = {"id": "a", "code": "5555", "target": 1100, "done": False}
+        self.assertIn("5555:bottom", self.keys(1120, lots=[lot]))          # 購入予定だけでも知らせる
+        self.assertEqual(self.keys(1120, lots=[{**lot, "done": True}]), {})
+        self.assertEqual(self.keys(1120), {})
+        both = self.keys(1100, ["5555"], [lot], {"5555": 1100})            # 同じ目標は1回だけ
+        self.assertEqual(sorted(both), ["5555:bottom", "5555:wtarget:1100"])
+
+
+class Line(Run):
+    """iPhoneの通知に加えてLINEへ送る(Run のテストも、LINEなしの設定でもう一度通る)。"""
+    UID = "U" + "0a" * 16
+
+    def line_run(self, status=200, **env):
+        self.line, google, real = [], FakeGoogle(self.docs), FakeGoogle.post
+
+        def post(url, **kw):
+            if "api.line.me" in url:
+                self.line.append(kw)
+                return FakeResp(status)
+            return real(google, url, **kw)
+        google.post = post
+        e = {**self.env, "LINE_CHANNEL_TOKEN": "tok\n", "LINE_USER_ID": self.UID, "GITHUB_REPOSITORY": "Teppei-X/app", **env}
+        return notify.run(e, session=google, webpush=self.fake_webpush)
+
+    def test_line_first_then_only_new(self):
+        self.run_once()                                                    # 先にiPhoneだけで使っていた
+        self.assertIn("LINEに送りました", self.line_run())
+        text = self.line[0]["json"]["messages"][0]["text"]
+        self.assertIn("準備ができました", text)
+        self.assertIn("谷の会社(1111)", text)
+        self.assertIn("https://teppei-x.github.io/app/index.html#alerts", text)
+        self.assertEqual(self.line[0]["headers"]["Authorization"], "Bearer tok")
+        self.assertIn("新しく当てはまったものはありません", self.line_run())
+        self.assertEqual(self.line, [])
+
+    def test_line_only(self):
+        for k in ("users/U1/push/S1", "users/U1/push/S2"):
+            self.docs.pop(k)
+        self.assertEqual(self.line_run(VAPID_PRIVATE_KEY=""), "LINEに送りました")
+        self.assertEqual(self.sent, [])
+
+    def test_line_failure_is_retried(self):
+        for k in ("users/U1/push/S1", "users/U1/push/S2"):
+            self.docs.pop(k)
+        r = self.line_run(401)
+        self.assertIn("LINE_CHANNEL_TOKEN を確認", r)
+        self.assertNotIn("tok", r)
+        self.assertEqual(self.docs["users/U1/settings/alertState"]["keys"], {})
+        self.assertIn("LINEに送りました", self.line_run())
+
+    def test_bad_user_id(self):
+        self.assertIn("形式が違います", self.line_run(LINE_USER_ID="my-line-id"))
+        self.assertEqual(self.line, [])
+
+
 class Workflow(unittest.TestCase):
     def test_secrets_wired(self):
         y = (Path(__file__).resolve().parent.parent / ".github/workflows/update.yml").read_text(encoding="utf-8")
         for k in ("VAPID_PRIVATE_KEY", "NOTIFY_EMAIL", "NOTIFY_PASSWORD"):
             self.assertEqual(y.count(f"secrets.{k}"), 2, k)
+        for k in ("LINE_CHANNEL_TOKEN", "LINE_USER_ID"):
+            self.assertEqual(y.count(f"secrets.{k}"), 1, k)
         self.assertLess(y.index("deploy-pages"), y.index("python -m uneri.notify"))
         self.assertIn("pywebpush", (Path(__file__).resolve().parent.parent / "requirements.txt").read_text())
 

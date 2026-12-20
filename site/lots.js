@@ -219,6 +219,7 @@
               : `<input class="lotnamein" id="n-${gid}" data-id="${gid}" data-f="name" maxlength="40" value="${esc(l0.name)}" aria-label="銘柄名">`}
           <span class="lotprice">${price ? "株価 " + esc(fmt(price)) : "株価 —"}</span>
         </div>
+        ${list.every(l => l.done) || !api.bottomLine(code) ? "" : `<div class="lotgsum">${esc(api.bottomLine(code))}</div>`}
         ${lines}
         ${sum}
         <div class="lotfoot">
@@ -518,6 +519,11 @@
     saveMeta(m) { if (backend && metaSynced) backend.setMeta(m).catch(failed); },
     // ★を付けた日の株価などを新しく書いてよいか(ログイン中はFirebaseの分を読み終えてから)
     metaReady: () => metaSynced || state.status === "signedout" || state.status === "none" || state.status === "error",
+    // 購入計画に入れられるか: ok / has(すでにある) / off(ログインしていない・読み込み中)
+    planState: code => !backend || state.status !== "ready" || !state.loaded ? "off" : state.lots.some(l => l.code === code) ? "has" : "ok",
+    addPlan(code, target) {
+      return backend.add(backend.newId(), { code, name: nameOf(code), target: target > 0 ? target : null, shares: null, done: false, order: Date.now() }).catch(failed);
+    },
     isHeld: code => state.lots.some(l => l.code === code && l.done),
     badge(code) {
       if (state.status !== "ready") return "";

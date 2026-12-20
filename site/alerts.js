@@ -97,7 +97,7 @@
     return days.map(d => `<div class="alertday"><p class="ckh">${esc(d.date)}</p>${(d.items || []).map(i => {
       const s = find(i.code);
       return `<button class="lotcard" type="button" ${s ? `data-alert-open="${esc(i.code)}"` : "disabled"}>
-        <div><span class="lotbadge ${i.kind === "target" ? "plan" : "held"}">${i.kind === "target" ? "購入予定" : "★"}</span> <span class="code">${esc(i.code)}</span><b>${esc(i.name)}</b></div>
+        <div><span class="lotbadge ${i.kind === "target" ? "plan" : "held"}">${i.kind === "target" ? "購入予定" : i.kind === "bottom" ? "底値の目安" : "★"}</span> <span class="code">${esc(i.code)}</span><b>${esc(i.name)}</b></div>
         <div class="note" style="color:var(--ink)">${esc(i.msg)}</div>
         ${s ? `<div class="cstats"><span>いまの株価 <b>${Number(s.p).toLocaleString("ja-JP")}円</b></span><span>${s.x10 ? "上場来" : "10年"}位置 <b>${(s.pos * 100).toFixed(0)}%</b></span></div>` : ""}</button>`;
     }).join("")}</div>`).join("");
@@ -111,12 +111,13 @@
       <section class="sec"><h3>お知らせ <span>タップで詳細</span></h3><div class="lotlist">${listHtml()}</div></section>
       <section class="sec"><h3>どんなときに届くか</h3>
         <ul class="checks">
+          <li><span class="ok">底</span><span>★を付けた銘柄か購入予定の銘柄が、底値の目安の範囲に入ったとき(範囲より下がったときも知らせます)</span></li>
           <li><span class="ok">★</span><span>★を付けた銘柄が、過去の谷の±15%(底値帯)に入ったとき</span></li>
           <li><span class="ok">★</span><span>★を付けた銘柄の10年レンジの位置が15%以下になったとき</span></li>
           <li><span class="ok">★</span><span>★を付けた銘柄が、10年位置30%以下で13週線を上回ったとき(反転サイン)</span></li>
           <li><span class="ok">予</span><span>購入予定(ロットの購入済でない行)の株価が、入力した購入金額(1株)以下になったとき</span></li>
         </ul>
-        <p class="note" style="margin:0">同じ状態が続いている間は、くり返し通知しません。当てはまるものがない日は届きません。株価は毎日の更新時の終値です。</p></section>
+        <p class="note" style="margin:0">同じ状態が続いている間は、くり返し通知しません。当てはまるものがない日は届きません。株価は毎日の更新時の終値です。LINEにも送るには、GitHubのSecretsに LINE_CHANNEL_TOKEN と LINE_USER_ID を登録します(手順はREADMEの「LINEにも送る」)。</p></section>
     </div>`;
     const latest = (window.Lots && Lots.isReady() && Lots.alerts()[0]) ? Lots.alerts()[0].date : "";
     if (latest) store.set("uneri.alertsSeen", latest);

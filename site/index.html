@@ -126,6 +126,7 @@ select{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:8p
 .star{border:none;background:none;font-size:20px;line-height:1;color:var(--ink-3);cursor:pointer;padding:2px 4px}
 .star[aria-pressed="true"]{color:var(--warn)}
 .empty{padding:28px 4px;color:var(--ink-2);text-align:center}
+.ssplan{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;padding:4px 0} .ssheet .ssplan input{flex:none;width:20px;height:20px;padding:0;margin:0;accent-color:var(--ai)}
 .foldrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:12px}
 .foldrow .note{width:100%;margin:2px 0 0}
 #foldLbl::after{content:" ▾"} [aria-expanded="true"]>#foldLbl::after{content:" ▴"}
@@ -1391,9 +1392,23 @@ function starSugg(s){
   out.push(["今より5%下", rprice(s.p * .95)], ["今より10%下", rprice(s.p * .9)]);
   return out;
 }
+// ロットの購入計画に入れる価格: 目標があればその値、なければ底値の目安(今より下のもの)
+function planPrice(s, tgt){
+  if (tgt) return tgt;
+  const b = bottomEst(s);
+  return b && b.kind === "down" && b.state !== "below" ? [b.mid, b.lo].find(v => v < s.p) ?? null : null;
+}
+function starPlanHtml(s, d){
+  const st = window.Lots ? Lots.planState(s.c) : "off", auto = planPrice(s, null);
+  const hint = st === "off" ? "「ロット」タブでログインすると使えます。" : st === "has" ? "この銘柄は、すでにロットにあります。"
+    : `購入予定価格は、上の目標を入れます。目標が空なら${auto ? `底値の目安(${yen(auto)})を入れます` : "空欄のままにします(今は底値の目安を出せません)"}。株数は空欄なので、ロットで入れてください。`;
+  return `<div><p class="ssstep">4. ロット</p>
+      <label class="ssplan"><input type="checkbox" id="ssPlan" ${st === "ok" && d.plan ? "checked" : ""} ${st === "ok" ? "" : "disabled"}> 購入計画にも入れる</label>
+      <p class="sshint">${hint}</p></div>`;
+}
 function openStarSheet(code){
   if (!stockOf(code)) return;
-  starDraft = {code, tags: [], memo: "", tgt: wtarget[code] ?? null, st: "watch"};
+  starDraft = {code, tags: [], memo: "", tgt: wtarget[code] ?? null, st: "watch", plan: true};
   drawStarSheet();
 }
 function syncStarDraft(){
@@ -1401,6 +1416,7 @@ function syncStarDraft(){
   const m = $("#ssMemo"), g = $("#ssTgt");
   if (m) starDraft.memo = m.value;
   if (g) starDraft.tgt = numIn(g.value);
+  const pl = $("#ssPlan"); if (pl && !pl.disabled) starDraft.plan = pl.checked;
 }
 function drawStarSheet(){
   let host = $("#starSheet");
@@ -1419,10 +1435,11 @@ function drawStarSheet(){
     <div><p class="ssstep">2. 目標(買いたい価格・任意)</p>
       <input id="ssTgt" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="未設定" value="${fmtIn(d.tgt)}" aria-label="目標価格(円)">
       <div class="sssugg">${starSugg(s).map(([l, v]) => `<button type="button" data-sssugg="${v}">${l} ${yen(v)}</button>`).join("")}</div>
-      <p class="sshint">目標に届くと、通知をオンにしている端末に知らせが届きます。</p></div>
+      <p class="sshint">目標に届いたときと、底値の目安に入ったときに、通知(iPhone・LINE)が届きます。</p></div>
     <div><p class="ssstep">3. 状態</p>
       <div class="seg">${["watch", "cand"].map(k => `<button type="button" class="chipbtn" data-ssst="${k}" aria-pressed="${d.st === k}">${WST[k]}</button>`).join("")}</div>
       <p class="sshint">「購入済」は、ロットで購入済にすると自動で切り替わります。</p></div>
+    ${starPlanHtml(s, d)}
     <div class="ssacts"><button type="button" class="btn" data-ssclose="1">やめる</button><button type="button" class="btn primary" id="ssSave">★を付ける</button></div>
     <p class="sshint" style="text-align:center">何も入れずに「★を付ける」だけでも大丈夫です。メモや目標はあとから足せます。</p>
   </div></div>`;
@@ -1440,7 +1457,9 @@ document.addEventListener("click", e => {
     const d = starDraft, memo = [d.tags.join("・"), d.memo.trim()].filter(Boolean).join("\n");
     starDraft = null; drawStarSheet();
     addStar(d.code, {memo, tgt: d.tgt, st: d.st});
-    if (window.Lots) Lots.toast("★を付けました。ウォッチで記録を確認できます。");
+    const toPlan = window.Lots && d.plan && Lots.planState(d.code) === "ok";
+    if (toPlan) Lots.addPlan(d.code, planPrice(stockOf(d.code), d.tgt));
+    if (window.Lots) Lots.toast(toPlan ? "★を付けて、ロットの購入計画にも入れました。" : "★を付けました。ウォッチで記録を確認できます。");
   }
 });
 document.addEventListener("keydown", e => { if (starDraft && e.key === "Escape"){ starDraft = null; drawStarSheet(); } });
@@ -2222,6 +2241,7 @@ function boot(data){
     setTargets: applyTargets,
     getMeta: () => JSON.parse(JSON.stringify(wmeta)),
     setMeta: applyMeta,
+    bottomLine: code => { const s = stockOf(code); return s ? bottomLine(s) : ""; },
   });
   if (window.Alerts) Alerts.init({ data: () => DATA, openDetail: code => openDetail(code) });
   syncControls(); setView(view); route();
