@@ -183,6 +183,6 @@ python3 -m venv .venv
 | --- | --- |
 | `.github/workflows/update.yml` | 毎日の自動実行 |
 | `uneri/` | データ取得・計算・暗号化(`main.py` が入口) |
-| `site/` | 画面(`index.html`=検索(名前・うねり底・人気株・総合スコア)・ウォッチ・ロット、`sector.html`=セクター、`lots.js`=ロット管理、`alerts.js`・`sw.js`=通知) |
+| `site/` | 画面(`index.html`=検索(名前・うねり底・人気株・次のセクター・総合スコア)・ウォッチ・ロット、`sector.html`=セクター、`lots.js`=ロット管理、`alerts.js`・`sw.js`=通知) |
 | `tests/` | テスト |
 | `firestore.rules` | ロット管理のデータを本人だけに限るルール |

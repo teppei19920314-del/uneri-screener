@@ -87,10 +87,6 @@ header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
 .brow .nm{grid-column:1;grid-row:1}
 .brow svg{width:92px;height:32px;display:block;grid-column:2;grid-row:1}
 .brow .sub{font-size:12px;color:var(--ink-3);font-weight:400}
-.brow .cks{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--ink-2)}
-.brow .cks b{color:var(--ai);width:100%;font-size:13px}
-.brow .cks b i{font-style:normal;font-weight:400;color:var(--ink-2);margin-left:8px}
-.brow .cks .ng,.brow .cks .na{color:var(--ink-3)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .ctl .lab{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .pchip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid currentColor}
@@ -331,44 +327,6 @@ const spark = st => {
   const d = c.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("");
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--ai)" stroke-width="1.3"/><circle cx="${x(c.length - 1)}" cy="${y(c[c.length - 1])}" r="2.6" fill="var(--rise)"/></svg>`;
 };
-/* ---------- 次に来やすいセクターの候補銘柄 ----------
-   底値圏で、赤字でない銘柄を、6つの確認項目がいくつそろうかで並べる。予想ではなく、今のデータの確認 */
-const FINANCE = ["銀行業", "証券商品先物取引業", "保険業", "その他金融業"].map(kkey);   // 自己資本比率では比べられない業種
-function checksOf(st, sec){
-  const fin = FINANCE.includes(kkey(st.s)), d = st.dist || {};
-  return [   // [名前, true / false / null(判定できない)]
-    ["業種が市場より強い(1か月)", sec && sec.x4 != null ? sec.x4 > 0 : null],
-    ["営業益が前年以上", d.oy != null ? d.oy >= 0 : null],
-    ["自己資本40%以上", fin || st.eq == null ? null : st.eq >= 0.4],
-    ["信用倍率3倍以下", st.mr != null ? st.mr <= 3 : null],
-    ["うねり型(谷3回以上)", (st.sw || 0) >= 3],
-    ["13週線の上", st.ma == null ? null : !!st.ma],
-  ];
-}
-function pickSection(cur, mk){
-  if (!DATA.stocks || !mk || !cur) return "";
-  const ph = next(cur), s2sec = {}, inPhase = {};
-  mk.sectors.forEach(x => s2sec[kkey(x.name)] = x);
-  mk.groups.filter(g => g.phase === ph).forEach(g => g.sectors.forEach(x => inPhase[kkey(x)] = true));
-  const cond = Object.assign({tr: -5, tv: 10, mkt: ["プライム", "スタンダード", "グロース"]}, store.get("uneri.cfg", {}));
-  const all = DATA.stocks.filter(st => inPhase[kkey(st.s)] && !st.x10 && cond.mkt.includes(st.m) &&
-      !(cond.tv > 0 && (st.tv == null || st.tv < cond.tv)) && st.pos <= 0.3 && !(st.tr != null && st.tr * 100 < cond.tr) &&
-      !st.loss && !(st.dist && st.dist.oyl))
-    .map(st => { const ck = checksOf(st, s2sec[kkey(st.s)]); return {st, ck, n: ck.filter(c => c[1]).length}; })
-    .sort((a, b) => b.n - a.n || a.st.pos - b.st.pos);
-  // 同じ業種ばかりにならないよう、1業種3銘柄まで
-  const cnt = {}, top = all.filter(r => (cnt[r.st.s] = (cnt[r.st.s] || 0) + 1) <= 3).slice(0, 10);
-  return `<section class="sec" id="picks">
-    <h2>「次に来やすい」セクターの候補銘柄 <span>条件が多くそろう順</span></h2>
-    <p class="note">${pchip(ph)} ${PGROUPS[ph].join("・")}のうち、10年チャートの底値圏(30%以下)で、赤字でない <b class="num">${all.length}</b> 銘柄から、上位${top.length}銘柄です(1業種3銘柄まで)。</p>
-    ${top.length ? `<div class="blist">${top.map(({st, ck, n}) => `<a class="brow" href="index.html#c${encodeURIComponent(st.c)}">
-        <span class="nm"><span class="cd">${esc(st.c)}</span>${esc(st.n)}<br><span class="sub">${esc(st.s)} · ${Number(st.p).toLocaleString("ja-JP")}円</span></span>
-        ${spark(st)}
-        <span class="cks"><b>6項目中 ${n} <i>10年位置 ${(st.pos * 100).toFixed(0)}%</i></b>${ck.map(([l, v]) => `<span class="${v ? "ok" : v == null ? "na" : "ng"}">${v ? "✓" : v == null ? "–" : "✕"} ${l}</span>`).join("")}</span>
-      </a>`).join("")}</div>` : `<p class="note">いまは当てはまる銘柄がありません。</p>`}
-    <p class="note">✓は満たす、✕は満たさない、–は判定できない項目です。機械的に選んだ候補で、値上がりの予想や売買のおすすめではありません。「次に来やすい」も教科書の順番なので、そのとおりに進むとは限りません。銘柄を開いて「なぜ下がっている?」と決算を確認してください。</p>
-  </section>`;
-}
 /* ---------- 局面ごとの底値圏の銘柄 ---------- */
 function bottomSection(cur, mk){
   if (!DATA.stocks || !mk) return "";
@@ -470,12 +428,12 @@ function render(){
     html += `<section class="sec">
       <h2>注目されやすいセクター <span>市場比は${plabel}・日本株</span></h2>
       <div class="focus">${card(cur, "いま")}${card(next(cur), "次に来やすい")}</div>
+      <a class="btn" style="justify-self:start" href="index.html#sector">「次に来やすい」セクターの候補銘柄を見る ›</a>
       ${periodSeg()}
     </section>`;
   }
 
-  // 3.5 次に来やすいセクターの候補と、底値圏の銘柄
-  html += pickSection(cur, mk);
+  // 3.5 底値圏の銘柄
   html += bottomSection(cur, mk);
 
   // 4. 指標の数値
