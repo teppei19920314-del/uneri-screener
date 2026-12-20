@@ -7,7 +7,7 @@
   const CODE = { test: c => CODE_RE.test(c) || (!!api && !!api.data() && !!api.data().demo && /^[A-Z][0-9]{3}$/.test(c)) };  // 架空データのコードは英字始まり
   const UNIT = 100;
   const state = { status: "idle", email: "", lots: [], budget: 0, error: "", armed: null, focus: null, loaded: false, alerts: [] };
-  let api = null, backend = null, pendingPlan = false, lastHeld = "", watchSynced = false, targetsSynced = false;
+  let api = null, backend = null, pendingPlan = false, lastHeld = "", watchSynced = false, targetsSynced = false, metaSynced = false;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -50,6 +50,7 @@
         fs.onSnapshot(fs.doc(db, base, "settings", "plan"), d => onBudget(d.exists() ? d.data().budget || 0 : 0), onDataError),
         fs.onSnapshot(fs.doc(db, base, "settings", "watch"), d => onWatch(d.exists() ? d.data().codes || [] : []), onDataError),
         fs.onSnapshot(fs.doc(db, base, "settings", "watchTargets"), d => onTargets(d.exists() ? d.data().t || {} : {}), onDataError),
+        fs.onSnapshot(fs.doc(db, base, "settings", "watchMeta"), d => onMeta(d.exists() ? d.data().m || {} : {}), onDataError),
         fs.onSnapshot(fs.query(fs.collection(db, base, "alerts"), fs.orderBy("date", "desc"), fs.limit(30)),
           s => onAlerts(s.docs.map(d => d.data())), () => onAlerts([])),
       ];
@@ -67,15 +68,16 @@
       setBudget: v => fs.setDoc(fs.doc(db, `users/${uid}/settings/plan`), { budget: v }),
       setWatch: codes => fs.setDoc(fs.doc(db, `users/${uid}/settings/watch`), { codes }),
       setTargets: t => fs.setDoc(fs.doc(db, `users/${uid}/settings/watchTargets`), { t }),
+      setMeta: m => fs.setDoc(fs.doc(db, `users/${uid}/settings/watchMeta`), { m }),
       savePush: (id, data) => fs.setDoc(fs.doc(db, `users/${uid}/push`, id), data),
       removePush: id => fs.deleteDoc(fs.doc(db, `users/${uid}/push`, id)),
     };
   }
   function demoBackend() {
     const KEY = "uneri.demoLots";
-    let d = { lots: [], budget: 0, watch: [], targets: {} };
+    let d = { lots: [], budget: 0, watch: [], targets: {}, meta: {} };
     try { d = JSON.parse(localStorage.getItem(KEY)) || d; } catch (e) { /* 空で始める */ }
-    const push = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* デモなので無視 */ } setTimeout(() => { onLots(d.lots.map(x => ({ ...x }))); onBudget(d.budget); onWatch(d.watch || []); onTargets(d.targets || {}); onAlerts(store.alerts()); }, 0); };
+    const push = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* デモなので無視 */ } setTimeout(() => { onLots(d.lots.map(x => ({ ...x }))); onBudget(d.budget); onWatch(d.watch || []); onTargets(d.targets || {}); onMeta(d.meta || {}); onAlerts(store.alerts()); }, 0); };
     const store = { alerts: () => { try { return JSON.parse(localStorage.getItem("uneri.demoAlerts")) || []; } catch (e) { return []; } } };
     let n = Date.now();
     setTimeout(() => { onUser("デモ(この端末だけに保存)"); push(); }, 0);
@@ -89,6 +91,7 @@
       setBudget: async v => { d.budget = v; push(); },
       setWatch: async codes => { d.watch = codes; push(); },
       setTargets: async t => { d.targets = t; push(); },
+      setMeta: async m => { d.meta = m; push(); },
       savePush: async (id, data) => { d.push = { ...(d.push || {}), [id]: data }; push(); },
       removePush: async id => { if (d.push) delete d.push[id]; push(); },
     };
@@ -98,7 +101,7 @@
   function onUser(email) {
     state.email = email || ""; state.error = "";
     state.status = email === null ? "signedout" : "ready";
-    if (email === null) { state.lots = []; state.budget = 0; state.loaded = false; watchSynced = false; targetsSynced = false; state.alerts = []; }
+    if (email === null) { state.lots = []; state.budget = 0; state.loaded = false; watchSynced = false; targetsSynced = false; metaSynced = false; state.alerts = []; }
     refresh();
   }
   function onLots(lots) { state.lots = lots; state.loaded = true; refresh(); }
@@ -128,6 +131,20 @@
       return;
     }
     if (api.setTargets) api.setTargets(clean);
+  }
+  // ★のメモ・状態・★を付けた日の株価: ログイン直後だけ端末の分とまとめる(同じ銘柄はFirebase側を優先)
+  function onMeta(remote) {
+    const clean = {};
+    Object.entries(remote || {}).forEach(([c, v]) => { if (v && typeof v === "object") clean[c] = v; });
+    if (!metaSynced) {
+      metaSynced = true;
+      const local = api.getMeta ? api.getMeta() : {};
+      const merged = { ...local, ...clean };
+      if (api.setMeta) api.setMeta(merged);
+      if (Object.keys(merged).length !== Object.keys(clean).length) backend.setMeta(merged).catch(failed);
+      return;
+    }
+    if (api.setMeta) api.setMeta(clean);
   }
   function onDataError(e) {
     state.status = "error";
@@ -498,6 +515,10 @@
     toast,
     saveWatch(codes) { if (backend && watchSynced) backend.setWatch(codes).catch(failed); },
     saveTargets(t) { if (backend && targetsSynced) backend.setTargets(t).catch(failed); },
+    saveMeta(m) { if (backend && metaSynced) backend.setMeta(m).catch(failed); },
+    // ★を付けた日の株価などを新しく書いてよいか(ログイン中はFirebaseの分を読み終えてから)
+    metaReady: () => metaSynced || state.status === "signedout" || state.status === "none" || state.status === "error",
+    isHeld: code => state.lots.some(l => l.code === code && l.done),
     badge(code) {
       if (state.status !== "ready") return "";
       const mine = state.lots.filter(l => l.code === code);

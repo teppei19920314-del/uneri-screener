@@ -101,7 +101,7 @@ select{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:8p
 .summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding-block:14px 8px}
 .summary .big{font-family:var(--f-display);font-size:28px;font-weight:800;line-height:1}
 .summary .sub{color:var(--ink-2);font-size:13px}
-.tabs{display:flex;gap:6px;padding-bottom:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-block:12px 4px}
 .demo{margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--ink);font-size:13px}
 
 /* cards */
@@ -240,6 +240,61 @@ ul.checks .na{color:var(--ink-3)}
 .lotdone input{width:22px;height:22px;margin:6px 0;accent-color:var(--ai)}
 .lotfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:12.5px;color:var(--ink-2)}
 .lotfoot a{color:var(--ai);font-weight:700;text-decoration:none;margin-right:8px}
+/* ウォッチ */
+.whead{display:grid;gap:10px;margin-bottom:2px}
+.wtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.wtabs .chipbtn{flex:none;white-space:nowrap}
+.wtabs small{font-size:11px;margin-left:4px;opacity:.75}
+.wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wsum div{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--ink-2)}
+.wsum small{display:block;font-size:11px;color:var(--ink-3)}
+.wsum b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:2px}
+.wbar2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.wbar2 select{width:auto;padding:5px 8px;font-size:13px}
+select.wst{width:auto;padding:3px 6px;border-radius:999px;font-size:12px;font-weight:700;background:var(--paper)}
+select.wst.s-cand{background:var(--good-bg);color:var(--fall);border-color:transparent}
+select.wst.s-held{background:var(--ai-soft);color:var(--ai);border-color:transparent}
+select.wst.s-pass{background:var(--rule-2);color:var(--ink-3);border-color:transparent}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.wbox{border-radius:8px;background:var(--paper);padding:6px 8px;min-width:0}
+.wbox small{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbox b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wbox em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbox.hot{background:var(--good-bg)} .wbox.hot b{color:var(--fall)}
+.wbox.warn{background:var(--warn-bg)} .wbox.warn b{color:var(--warn)}
+.wmemo{margin-top:8px;font-size:13.5px;color:var(--ink-2);border-left:3px solid var(--rule);padding-left:8px;white-space:pre-wrap}
+.wmemo.empty{color:var(--ink-3)}
+.wopen{margin-top:6px;border:none;background:none;color:var(--ai);font-weight:700;font-size:13px;padding:2px 0;cursor:pointer}
+.wdetail{margin-top:8px;border-top:1px dashed var(--rule);padding-top:10px;display:grid;gap:10px;cursor:auto}
+.wdetail label{display:grid;gap:4px;font-size:12px;color:var(--ink-3)}
+.wdetail textarea,.wdetail input{width:100%;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:16px}
+.wdetail textarea{resize:vertical}
+.wdetail select.wst{width:100%;padding:8px;font-size:15px;border-radius:8px}
+.wdetail .btn{justify-self:start}
+.wrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wlog{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px;color:var(--ink-2)}
+.wlog li{display:grid;grid-template-columns:3.6em 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--rule-2)}
+.wlog li span:first-child{color:var(--ink-3);font-variant-numeric:tabular-nums}
+@media (max-width:420px){.wgrid{grid-template-columns:1fr 1fr}.wgrid .wbox:last-child{grid-column:1/-1}}
+/* ★を付けるときの入力画面 */
+body.ssopen{overflow:hidden}
+.sscrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ssheet{background:var(--sheet);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+@media (min-width:700px){.sscrim{align-items:center}.ssheet{border-radius:16px}}
+.ssgrab{width:40px;height:4px;border-radius:2px;background:var(--rule);justify-self:center}
+.ssheet h2{margin:0;font-size:18px}
+.sspick{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border-radius:10px;padding:10px 12px}
+.sspick small{display:block;font-size:11.5px;color:var(--ink-3)}
+.sspick .r{text-align:right}
+.ssauto{margin:0;font-size:12px;color:var(--fall);background:var(--good-bg);border-radius:8px;padding:6px 10px}
+.ssstep{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--ai)}
+.sstags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ssheet textarea,.ssheet input{width:100%;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:16px}
+.sssugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sssugg button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.sshint{margin:4px 0 0;font-size:12px;color:var(--ink-3)}
+.ssacts{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.ssacts .btn{padding:11px}
 .lotline{display:grid;gap:6px;padding-top:8px;border-top:1px dashed var(--rule)}
 .lotgsum{font-size:13px;color:var(--ink-2);padding-top:8px;border-top:1px solid var(--rule)}
 .lotgsum b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -311,9 +366,8 @@ table.lottotal th,table.lottotal td{text-align:center}
     <button class="btn" id="toggleFilters" aria-expanded="false" aria-controls="panel">条件</button>
   </div>
   <nav class="wrap pnav" aria-label="ページ">
-    <button id="navMain" aria-current="page">うねり底</button>
-    <button id="navPop">人気株</button>
-    <button id="navSearch">検索</button>
+    <button id="navFind" aria-current="page">検索</button>
+    <button id="navWatch">ウォッチ</button>
     <button id="navLots">ロット</button>
     <a href="sector.html">セクター</a>
   </nav>
@@ -383,7 +437,7 @@ table.lottotal th,table.lottotal td{text-align:center}
         <div class="seg"><button class="chipbtn" id="f-rev" aria-pressed="false">13週線より上だけ</button></div>
       </div>
     </div>
-    <p class="note" style="margin:0">自己資本比率・レンジ位置は「総合スコア」の絞り込みに使います。10年の傾き・売買代金・信用倍率・市場・13週線は「チャート」にも、市場は「人気株」にも、市場・売買代金・傾きは「セクター」の底値圏の銘柄にも効きます。</p>
+    <p class="note" style="margin:0">自己資本比率・レンジ位置は「総合スコア」の絞り込みに使います。10年の傾き・売買代金・信用倍率・市場・13週線は「うねり底」にも、市場は「人気株」にも、市場・売買代金・傾きは「セクター」の底値圏の銘柄にも効きます。</p>
     <div class="panel-foot">
       <button class="btn" id="resetFilters">初期値に戻す</button>
       <button class="btn primary" id="closeFilters">結果を見る</button>
@@ -394,16 +448,17 @@ table.lottotal th,table.lottotal td{text-align:center}
 <div class="wrap" id="lockHost" hidden></div>
 <main class="wrap" id="main">
   <div id="demoNote" class="demo" hidden>これは架空の銘柄で作ったデモ表示です。実際のデータはJ-Quantsの設定後に表示されます。</div>
+  <div class="tabs" role="group" aria-label="銘柄の探し方" id="tabsRow">
+    <button class="chipbtn" id="tabName" aria-pressed="false">名前で探す</button>
+    <button class="chipbtn" id="tabChart" aria-pressed="true">うねり底</button>
+    <button class="chipbtn" id="tabPop" aria-pressed="false">人気株</button>
+    <button class="chipbtn" id="tabAll" aria-pressed="false">総合スコア</button>
+  </div>
   <div id="searchBar" hidden>
     <input class="searchbox" id="searchInput" type="search" placeholder="銘柄名またはコード(例: トヨタ、7203)" aria-label="銘柄名または銘柄コード" autocomplete="off" autocapitalize="off" enterkeyhint="search">
   </div>
   <div class="summary" id="summaryRow">
     <span class="big num" id="hits">–</span><span class="sub" id="hitsSub">銘柄が条件に合っています</span>
-  </div>
-  <div class="tabs" role="group" aria-label="表示" id="tabsRow">
-    <button class="chipbtn" id="tabChart" aria-pressed="true">チャート</button>
-    <button class="chipbtn" id="tabAll" aria-pressed="false">総合スコア</button>
-    <button class="chipbtn" id="tabWatch" aria-pressed="false">ウォッチ ★</button>
   </div>
   <div class="crow spanrow" id="spanRow"><span class="clab">期間</span><div class="seg period" id="spanSeg" role="group" aria-label="チャートの期間">
     <button class="chipbtn" data-v="10">10年</button><button class="chipbtn" data-v="5">5年</button><button class="chipbtn" data-v="2">2年</button><button class="chipbtn" data-v="1">1年</button></div></div>
@@ -511,6 +566,8 @@ const pxTxt = () => cfg.pxLo === 0 && cfg.pxHi === PX_STEPS.length - 1 ? "制限
 if (cfg.cpos === 55) cfg.cpos = 100;   // 以前の「すべて」の値
 let watch = new Set(store.get("uneri.watch", []));
 let wtarget = store.get("uneri.watchTarget", {});
+let wmeta = store.get("uneri.watchMeta", {});   // ★銘柄ごとの記録 {コード: {d:★を付けた日, p:その日の株価, memo, st:状態, pp:見送った日の株価, log:[[日付, 内容]]}}
+let wtab = store.get("uneri.wtab", "all"), wsort = store.get("uneri.wsort", "gap"), wOpen = null, starDraft = null;
 let moreOpen = {};   // 詳細画面の「くわしい数字」を開いたままにする(銘柄を移っても)   // ★銘柄ごとの目標価格 {コード: 円}
 let DATA = null, view = "chart", popLimit = 50;
 const WIDE = matchMedia("(min-width: 1100px)");   // パソコンの広い画面: 一覧を複数列、詳細は右側に並べる
@@ -644,17 +701,32 @@ function paintList(list, head, items, card, step = 24){
 }
 
 /* ---------- charts ---------- */
-function sparkline(s){
-  const c = (s.ch && s.ch.c || []).filter(v=>v!=null);
+// mk = {d: ★を付けた日, tgt: 目標価格} を渡すと、★の日に丸印、目標に点線を引く(ウォッチ用)
+function sparkline(s, mk){
+  const raw = (s.ch && s.ch.c) || [], c = raw.filter(v=>v!=null);
   if (c.length < 2) return "";
-  const W = 300, H = 46, lo = Math.log(Math.min(...c)), hi = Math.log(Math.max(...c));
+  const tg = mk && mk.tgt > 0 ? mk.tgt : null;
+  const W = 300, H = 46, lo = Math.log(Math.min(...c, tg || Infinity)), hi = Math.log(Math.max(...c, tg || 0));
   const x = i => (i/(c.length-1))*(W-6)+2, y = v => H-4-((Math.log(v)-lo)/((hi-lo)||1))*(H-8);
   const d = c.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
   const last = c.length-1;
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
     <path d="${d} L${x(last)} ${H} L${x(0)} ${H}Z" fill="var(--ai-soft)" stroke="none"/>
     <path d="${d}" fill="none" stroke="var(--ai)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+    ${tg ? `<line x1="0" x2="${W}" y1="${y(tg)}" y2="${y(tg)}" stroke="var(--fall)" stroke-dasharray="4 3" stroke-width="1" vector-effect="non-scaling-stroke"/>` : ""}
+    ${mk && mk.d ? markAt(s, raw.length - c.length, last, mk.d, x, y, c) : ""}
     <circle cx="${x(last)}" cy="${y(c[last])}" r="3" fill="var(--rise)"/></svg>`;
+}
+// ★を付けた日がチャートの何本目にあたるか(週足は日付から、月足は年月から)
+function markAt(s, off, last, d, x, y, c){
+  let i;
+  if (s.ch.d0) i = Math.floor((Date.parse(d + "T00:00:00Z") - Date.parse(s.ch.d0 + "T00:00:00Z")) / (7 * 864e5));
+  else { const [y0, m0] = s.ch.m0.split("-").map(Number), [yy, mm] = d.split("-").map(Number); i = (yy * 12 + mm) - (y0 * 12 + m0); }
+  i -= off;
+  if (!(i >= 0)) return "";
+  i = Math.min(i, last);
+  return `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="46" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
+    <circle cx="${x(i)}" cy="${y(c[i])}" r="3.2" fill="var(--sheet)" stroke="var(--ai)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
 }
 
 function priceChart(s, compact=false){
@@ -885,9 +957,7 @@ function renderSearch(){
   const list = $("#list"), q = searchQ.trim();
   $("#summaryRow").hidden = !q;
   if (!q){
-    const w = DATA.stocks.filter(s => watch.has(s.c));
-    list.innerHTML = `<div class="empty">銘柄名かコードを入れると候補が出ます。タップすると、うねり・市場の歪み・セクター・決算・信用残・空売り・財務をすべて確認できます。</div>` +
-      (w.length ? `<p class="ckh">ウォッチ中の銘柄</p>` + w.map(searchCard).join("") : "");
+    list.innerHTML = `<div class="empty">銘柄名かコードを入れると候補が出ます。タップすると、うねり・市場の歪み・セクター・決算・信用残・空売り・財務をすべて確認できます。</div>`;
     return;
   }
   const rows = searchHits(q);
@@ -925,7 +995,7 @@ function render(){
   $("#spanRow").hidden = srch || own;
   $("#summaryRow").hidden = own;
   $("#popBar").hidden = view !== "pop";
-  $("#tabsRow").hidden = view === "pop" || srch || own;
+  $("#tabsRow").hidden = !FIND[view];
   $("#list").hidden = own;
   $("#lotsView").hidden = !lots;
   $("#settingsView").hidden = !alerts;
@@ -934,17 +1004,16 @@ function render(){
   if (view === "pop"){ $("#chartBar").hidden = true; return renderPop(); }
   $("#chartBar").hidden = view !== "chart";
   if (view === "chart") return renderChartList();
-  // ウォッチは、選んだ期間のデータがない銘柄も消さずに出す
-  const base = view === "watch" ? DATA.stocks.filter(s=>watch.has(s.c)).map(s=>M(s) || s) : DATA.stocks.map(M).filter(Boolean);
+  if (view === "watch") return renderWatch();
+  const base = DATA.stocks.map(M).filter(Boolean);
   base.forEach(s=>s._sc = scoreOf(s));
-  let rows = view === "watch" ? base.filter(s=>watch.has(s.c)) : base.filter(passes);
+  const rows = base.filter(passes);
   rows.sort(SORTS[cfg.sort] || SORTS.score);
   $("#hits").textContent = rows.length.toLocaleString("ja-JP");
-  $("#hitsSub").textContent = view==="watch" ? "銘柄をウォッチ中" :
-    `銘柄が条件に合っています(${Y()}チャートで判定・${base.length.toLocaleString("ja-JP")}銘柄から)`;
+  $("#hitsSub").textContent = `銘柄が条件に合っています(${Y()}チャートで判定・${base.length.toLocaleString("ja-JP")}銘柄から)`;
   const list = $("#list");
   if (!rows.length){
-    list.innerHTML = `<div class="empty">${view==="watch" ? "★をつけた銘柄がここに並びます。" : "条件に合う銘柄がありません。「条件」から自己資本比率やレンジ位置をゆるめてください。"}</div>`;
+    list.innerHTML = `<div class="empty">条件に合う銘柄がありません。「条件」から自己資本比率やレンジ位置をゆるめてください。</div>`;
     return;
   }
   paintList(list, "", rows.slice(0, 300), s=>`
@@ -958,8 +1027,7 @@ function render(){
         <div class="score"><b>${s._sc.score}</b><span class="bar"><i style="width:${s._sc.score}%"></i></span></div>
       </div>
       ${sparkline(s)}
-      <div class="chips">${chipsFor(s, view==="watch")}</div>
-      ${view==="watch" ? targetRow(s) : ""}
+      <div class="chips">${chipsFor(s)}</div>
     </div>`);
 }
 /* ---------- 底値の目安 ----------
@@ -1096,6 +1164,217 @@ function applyTargets(t){
   const a = document.activeElement;
   if (a && a.dataset && a.dataset.wt) return;
   render();
+}
+
+/* ---------- ★の記録(★を付けた日の株価・メモ・状態) ---------- */
+const WST = {watch: "監視中", cand: "買い候補", held: "購入済", pass: "見送り"};
+const todayIso = () => (DATA && DATA.asof) || new Date().toISOString().slice(0, 10);
+const mdOf = d => String(d || "").slice(5).replace("-", "/");
+const stockOf = code => DATA && DATA.stocks.find(x => x.c === code);
+function saveMeta(){ store.set("uneri.watchMeta", wmeta); if (window.Lots) Lots.saveMeta(wmeta); }
+function logMeta(m, text){ m.log = (m.log || []).concat([[todayIso(), text]]).slice(-40); }
+// Firebaseの記録を画面に反映する(メモを書いている途中は書き換えない)
+function applyMeta(m){
+  const same = JSON.stringify(m) === JSON.stringify(wmeta);
+  wmeta = m; store.set("uneri.watchMeta", m);
+  if (same || view !== "watch") return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest(".wdetail")) return;
+  render();
+}
+// 購入済は、ロットで購入済にした銘柄なら自動でそうなる
+const wstOf = code => (window.Lots && Lots.isHeld && Lots.isHeld(code)) ? "held" : (wmeta[code] && wmeta[code].st) || "watch";
+// 以前から★がある銘柄は、この機能を使い始めた日の株価から記録する
+function ensureMeta(){
+  if (window.Lots && Lots.metaReady && !Lots.metaReady()) return;
+  let add = null;
+  watch.forEach(code => {
+    if (wmeta[code]) return;
+    const s = stockOf(code); if (!s) return;
+    (add = add || {})[code] = {d: todayIso(), p: s.p, memo: "", st: "watch", log: [[todayIso(), `記録を開始(${yen(s.p)}・★は以前から)`]]};
+  });
+  if (add){ wmeta = {...wmeta, ...add}; saveMeta(); }
+}
+function addStar(code, o = {}){
+  const s = stockOf(code); if (!s) return;
+  watch.add(code); store.set("uneri.watch", [...watch]);
+  document.querySelectorAll(`[data-star="${CSS.escape(code)}"]`).forEach(b=>b.setAttribute("aria-pressed", true));
+  if (window.Lots) Lots.saveWatch([...watch]);
+  const m = {d: todayIso(), p: s.p, memo: o.memo || "", st: o.st || "watch", log: [[todayIso(), `★を付けた(${yen(s.p)})`]]};
+  wmeta = {...wmeta, [code]: m};
+  if (o.tgt){ setTarget(code, o.tgt); logMeta(m, `目標を${yen(wtarget[code])}に設定`); }
+  saveMeta();
+  if (view === "watch") render();
+}
+function removeStar(code){
+  const m = wmeta[code];
+  if (m && m.memo && !confirm("★を外すと、この銘柄のメモと記録も消えます。よろしいですか?")) return;
+  watch.delete(code); store.set("uneri.watch", [...watch]);
+  document.querySelectorAll(`[data-star="${CSS.escape(code)}"]`).forEach(b=>b.setAttribute("aria-pressed", false));
+  if (window.Lots) Lots.saveWatch([...watch]);
+  if (wtarget[code] != null) setTarget(code, "");
+  if (m){ wmeta = {...wmeta}; delete wmeta[code]; saveMeta(); }
+  if (view === "watch") render();
+}
+function setWStatus(code, v){
+  const s = stockOf(code), m = wmeta[code]; if (!m || !WST[v] || m.st === v) return;
+  m.st = v;
+  if (v === "pass" && s) m.pp = s.p;
+  logMeta(m, `${WST[v]}に変更(${s ? yen(s.p) : "–"})`);
+  saveMeta();
+}
+function saveWatchDetail(code){
+  const m = wmeta[code]; if (!m) return;
+  const q = sel => document.querySelector(`[${sel}="${CSS.escape(code)}"]`);
+  const memo = (q("data-wmemo") || {}).value, tg = (q("data-wtgt") || {}).value, st = (q("data-wst2") || {}).value;
+  if (memo != null && memo.trim() !== (m.memo || "")){ m.memo = memo.trim(); logMeta(m, "メモを更新"); }
+  if (tg != null){
+    const before = wtarget[code] ?? null; setTarget(code, tg);
+    const after = wtarget[code] ?? null;
+    if (after !== before) logMeta(m, after ? `目標を${yen(after)}に変更` : "目標を外した");
+  }
+  if (st) setWStatus(code, st);
+  saveMeta(); wOpen = null; render();
+  if (window.Lots) Lots.toast("保存しました");
+}
+
+/* ---------- ★を付けるときの入力画面 ---------- */
+const STAR_TAGS = ["業種ごと下落", "業績は堅調", "底値圏", "高配当", "決算待ち", "テーマ株"];
+function starSugg(s){
+  const out = [], b = bottomEst(s);
+  if (b && b.kind === "down" && b.state !== "below"){ if (b.mid < s.p) out.push(["底値の目安", b.mid]); if (b.hi < s.p && b.hi !== b.mid) out.push(["目安の上限", b.hi]); }
+  if (b && b.kind === "down" && b.state === "below" && b.nextLow) out.push(["下の過去の谷", b.nextLow]);
+  out.push(["今より5%下", rprice(s.p * .95)], ["今より10%下", rprice(s.p * .9)]);
+  return out;
+}
+function openStarSheet(code){
+  if (!stockOf(code)) return;
+  starDraft = {code, tags: [], memo: "", tgt: wtarget[code] ?? null, st: "watch"};
+  drawStarSheet();
+}
+function syncStarDraft(){
+  if (!starDraft) return;
+  const m = $("#ssMemo"), g = $("#ssTgt");
+  if (m) starDraft.memo = m.value;
+  if (g) starDraft.tgt = numIn(g.value);
+}
+function drawStarSheet(){
+  let host = $("#starSheet");
+  if (!starDraft){ if (host) host.remove(); document.body.classList.remove("ssopen"); return; }
+  if (!host){ host = document.createElement("div"); host.id = "starSheet"; document.body.appendChild(host); }
+  document.body.classList.add("ssopen");
+  const d = starDraft, s = stockOf(d.code);
+  host.innerHTML = `<div class="sscrim" data-ssclose="1"><div class="ssheet" role="dialog" aria-modal="true" aria-label="★を付ける">
+    <div class="ssgrab"></div>
+    <h2>★ ウォッチに追加</h2>
+    <div class="sspick"><div><small>${esc(s.c)} · ${esc(s.m)} · ${esc(s.s)}</small><b>${esc(s.n)}</b></div><div class="r"><small>今の株価</small><b>${yen(s.p)}</b></div></div>
+    <p class="ssauto">今日の日付と株価(${yen(s.p)})は自動で記録します。あとで「★を付けてから何%」を表示します。</p>
+    <div><p class="ssstep">1. 狙う理由(タップで追加・任意)</p>
+      <div class="sstags">${STAR_TAGS.map(t => `<button type="button" class="chipbtn" data-sstag="${t}" aria-pressed="${d.tags.includes(t)}">${t}</button>`).join("")}</div>
+      <textarea id="ssMemo" rows="2" placeholder="自由に一言(任意) 例: 受注は伸びている。決算を見てから入る。">${esc(d.memo)}</textarea></div>
+    <div><p class="ssstep">2. 目標(買いたい価格・任意)</p>
+      <input id="ssTgt" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="未設定" value="${fmtIn(d.tgt)}" aria-label="目標価格(円)">
+      <div class="sssugg">${starSugg(s).map(([l, v]) => `<button type="button" data-sssugg="${v}">${l} ${yen(v)}</button>`).join("")}</div>
+      <p class="sshint">目標に届くと、通知をオンにしている端末に知らせが届きます。</p></div>
+    <div><p class="ssstep">3. 状態</p>
+      <div class="seg">${["watch", "cand"].map(k => `<button type="button" class="chipbtn" data-ssst="${k}" aria-pressed="${d.st === k}">${WST[k]}</button>`).join("")}</div>
+      <p class="sshint">「購入済」は、ロットで購入済にすると自動で切り替わります。</p></div>
+    <div class="ssacts"><button type="button" class="btn" data-ssclose="1">やめる</button><button type="button" class="btn primary" id="ssSave">★を付ける</button></div>
+    <p class="sshint" style="text-align:center">何も入れずに「★を付ける」だけでも大丈夫です。メモや目標はあとから足せます。</p>
+  </div></div>`;
+}
+document.addEventListener("click", e => {
+  if (!starDraft || !e.target.closest("#starSheet")) return;
+  const t = e.target;
+  if (t.dataset.ssclose && (t.classList.contains("sscrim") || t.tagName === "BUTTON")){ starDraft = null; return drawStarSheet(); }
+  const tg = t.closest("[data-sstag]");
+  if (tg){ syncStarDraft(); const v = tg.dataset.sstag; starDraft.tags = starDraft.tags.includes(v) ? starDraft.tags.filter(x => x !== v) : starDraft.tags.concat(v); return drawStarSheet(); }
+  const sg = t.closest("[data-sssugg]"); if (sg){ syncStarDraft(); starDraft.tgt = +sg.dataset.sssugg; return drawStarSheet(); }
+  const st = t.closest("[data-ssst]"); if (st){ syncStarDraft(); starDraft.st = st.dataset.ssst; return drawStarSheet(); }
+  if (t.id === "ssSave"){
+    syncStarDraft();
+    const d = starDraft, memo = [d.tags.join("・"), d.memo.trim()].filter(Boolean).join("\n");
+    starDraft = null; drawStarSheet();
+    addStar(d.code, {memo, tgt: d.tgt, st: d.st});
+    if (window.Lots) Lots.toast("★を付けました。ウォッチで記録を確認できます。");
+  }
+});
+document.addEventListener("keydown", e => { if (starDraft && e.key === "Escape"){ starDraft = null; drawStarSheet(); } });
+
+/* ---------- ウォッチの一覧 ---------- */
+const wGap = s => wtarget[s.c] && s.p ? wtarget[s.c] / s.p - 1 : null;        // マイナス = あと何%下がれば目標
+const wSince = s => wmeta[s.c] && wmeta[s.c].p ? s.p / wmeta[s.c].p - 1 : null;
+function renderWatch(){
+  ensureMeta();
+  // 選んだ期間のデータがない銘柄も消さずに出す
+  const all = DATA.stocks.filter(s => watch.has(s.c)).map(s => M(s) || s);
+  all.forEach(s => s._sc = scoreOf(s));
+  $("#hits").textContent = all.length.toLocaleString("ja-JP");
+  $("#hitsSub").textContent = "銘柄をウォッチ中";
+  const list = $("#list");
+  if (!all.length){ list.innerHTML = `<div class="empty">★をつけた銘柄がここに並びます。銘柄の★を押すと、狙う理由や目標を記録できます。</div>`; return; }
+  if (wtab !== "all" && !WST[wtab]) wtab = "all";
+  const cnt = k => k === "all" ? all.length : all.filter(s => wstOf(s.c) === k).length;
+  const live = all.filter(s => !["held", "pass"].includes(wstOf(s.c)));
+  const near = live.filter(s => { const g = wGap(s); return g != null && g < 0 && g > -0.05; }).length;
+  const hit = live.filter(s => { const g = wGap(s); return g != null && g >= 0; }).length;
+  let rows = wtab === "all" ? all : all.filter(s => wstOf(s.c) === wtab);
+  const KEY = {gap: s => wGap(s) ?? -9, since: s => -(wSince(s) ?? 0), date: s => (wmeta[s.c] && wmeta[s.c].d) || "", score: s => s._sc.score};
+  const key = KEY[wsort] || KEY.gap;
+  rows = rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x < y ? 1 : x > y ? -1 : 0; });
+  const head = `<div class="whead">
+    <div class="seg wtabs">${[["all", "すべて"], ...Object.entries(WST)].map(([k, v]) => `<button type="button" class="chipbtn" data-wtab="${k}" aria-pressed="${wtab === k}">${v}<small>${cnt(k)}</small></button>`).join("")}</div>
+    <div class="wsum"><div><small>追いかけ中</small><b>${live.length}</b>銘柄</div><div><small>目標まで5%以内</small><b>${near}</b>銘柄</div><div><small>目標に届いた</small><b>${hit}</b>銘柄</div></div>
+    <div class="wbar2"><span>${rows.length}銘柄</span><select data-wsort aria-label="並び順">${[["gap", "目標に近い順"], ["since", "★から下げた順"], ["date", "★を付けた日が新しい順"], ["score", "総合スコア順"]].map(([k, v]) => `<option value="${k}"${wsort === k ? " selected" : ""}>${v}</option>`).join("")}</select></div>
+  </div>`;
+  if (!rows.length){ list.innerHTML = head + `<div class="empty">この状態の銘柄はありません。</div>`; return; }
+  paintList(list, head, rows.slice(0, 300), wcard);
+}
+function wBotBox(s){
+  const s0 = stockOf(s.c), b = s0 && bottomEst(s0);
+  if (!b) return `<div class="wbox"><small>底値の目安</small><b>–</b><em>山と谷が未確定</em></div>`;
+  if (b.kind === "up") return `<div class="wbox"><small>直近の底(反発中)</small><b>${yen(b.mid)}</b><em>底から ${spct(b.cur, 0)}</em></div>`;
+  if (b.state === "below") return `<div class="wbox warn"><small>底値の目安</small><b>–</b><em>過去の下げ幅を超えて下落</em></div>`;
+  return `<div class="wbox"><small>底値の目安</small><b>${yen(b.mid)}</b><em>${yen(b.lo)}〜${yen(b.hi)}</em></div>`;
+}
+function wcard(s){
+  const m = wmeta[s.c] || {}, st = wstOf(s.c), t = wtarget[s.c], g = wGap(s), sc = wSince(s), open = wOpen === s.c;
+  const held = st === "held" && window.Lots && Lots.isHeld && Lots.isHeld(s.c);
+  const opts = (attr, dis) => `<select class="wst s-${st}" ${attr}="${esc(s.c)}" aria-label="状態"${dis ? " disabled" : ""}>${Object.entries(WST).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v}</option>`).join("")}</select>`;
+  const pass = st === "pass" && m.pp ? `<span class="chip">見送ってから ${spct(s.p / m.pp - 1)}</span>` : "";
+  const memo = (m.memo || "").trim();
+  return `<div class="card wcard" role="button" tabindex="0" data-c="${esc(s.c)}">
+    <div class="head">
+      <div class="id">
+        <div><span class="code">${esc(s.c)}</span><span class="name">${esc(s.n)}</span>${window.Lots ? Lots.badge(s.c) : ""}</div>
+        <div class="meta">${esc(s.m)} · ${esc(s.s)} · <span class="price">${yen(s.p)}</span></div>
+      </div>
+      <span data-wtrow="${esc(s.c)}">${opts("data-wst", held)}</span>
+      <button class="star" data-star="${esc(s.c)}" aria-pressed="true" aria-label="ウォッチを外す">★</button>
+    </div>
+    <div class="wgrid">
+      <div class="wbox"><small>★を付けた日 ${m.d ? mdOf(m.d) : "–"}</small><b class="${sc == null ? "" : sc < 0 ? "dn" : "up"}">${spct(sc)}</b><em>${m.p ? yen(m.p) + " から" : "–"}</em></div>
+      <div class="wbox${g != null && g > -0.05 ? " hot" : ""}"><small>目標</small><b>${t ? yen(t) : "未設定"}</b><em>${g == null ? "メモ・記録から設定" : g >= 0 ? "届いています" : "あと " + spct(g)}</em></div>
+      ${wBotBox(s)}
+    </div>
+    ${sparkline(s, {d: m.d, tgt: t})}
+    <div class="chips">${chipsFor(s, true)}${pass}</div>
+    <div data-wtrow="${esc(s.c)}">
+      <div class="wmemo${memo ? "" : " empty"}">${memo ? esc(open ? memo : memo.split("\n")[0]) : "メモはまだありません"}</div>
+      <button type="button" class="wopen" data-wopen="${esc(s.c)}">${open ? "閉じる" : "メモ・記録を開く ›"}</button>
+      ${open ? `<div class="wdetail">
+        <label>狙う理由・メモ<textarea data-wmemo="${esc(s.c)}" rows="3" placeholder="例: 業種ごと売られた。決算は良い。">${esc(memo)}</textarea></label>
+        <div class="wrow2">
+          <label>目標(買いたい価格)<input data-wtgt="${esc(s.c)}" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="未設定" value="${fmtIn(t)}"></label>
+          <label>状態${opts("data-wst2", held)}</label>
+        </div>
+        ${held ? `<p class="note" style="margin:0">ロットで購入済になっているため「購入済」です。</p>` : ""}
+        <button type="button" class="btn primary" data-wsave="${esc(s.c)}">保存</button>
+        <div><p class="ckh">記録(自動で残ります)</p>
+          <ul class="wlog">${(m.log || []).slice().reverse().map(([d, x]) => `<li><span>${esc(mdOf(d))}</span><span>${esc(x)}</span></li>`).join("") || "<li><span></span><span>まだありません</span></li>"}</ul></div>
+      </div>` : ""}
+    </div>
+  </div>`;
 }
 
 /* ---------- 市場の歪み ---------- */
@@ -1575,23 +1854,24 @@ $("#resetFilters").addEventListener("click", ()=>{ cfg = JSON.parse(JSON.stringi
 const setPanel = open => { $("#panel").hidden = !open; $("#toggleFilters").setAttribute("aria-expanded", open); };
 $("#toggleFilters").addEventListener("click", ()=>setPanel($("#panel").hidden));
 $("#closeFilters").addEventListener("click", ()=>{ setPanel(false); window.scrollTo(0,0); });
-const TABS = {chart:"#tabChart", all:"#tabAll", watch:"#tabWatch"};
+// 「検索」の中の探し方。最後に使ったものを覚えておき、「検索」を押すとそこへ戻る
+const FIND = {search:"#tabName", chart:"#tabChart", pop:"#tabPop", all:"#tabAll"};
+const TITLE = {search:"銘柄検索", chart:"うねり底", pop:"人気株の下落率", all:"総合スコア", watch:"ウォッチ", lots:"ロット管理", alerts:"設定"};
+const lastFind = () => { const v = store.get("uneri.lastFind", "chart"); return FIND[v] ? v : "chart"; };
 function setView(v){
   view = v; store.set("uneri.view", v);
-  Object.entries(TABS).forEach(([k,id])=>$(id).setAttribute("aria-pressed", k===v));
-  const pop = v === "pop", srch = v === "search", lots = v === "lots", alerts = v === "alerts";
-  const title = pop ? "人気株の下落率" : srch ? "銘柄検索" : lots ? "ロット管理" : alerts ? "設定" : "うねり底スクリーナー";
-  $("#pageTitle").textContent = title;
-  document.title = title;
-  [["#navMain", !pop && !srch && !lots && !alerts], ["#navPop", pop], ["#navSearch", srch], ["#navLots", lots]].forEach(([id, on]) => {
+  if (FIND[v]) store.set("uneri.lastFind", v);
+  Object.entries(FIND).forEach(([k,id])=>$(id).setAttribute("aria-pressed", k===v));
+  $("#pageTitle").textContent = document.title = TITLE[v];
+  [["#navFind", !!FIND[v]], ["#navWatch", v === "watch"], ["#navLots", v === "lots"]].forEach(([id, on]) => {
     if (on) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); });
   render();
 }
-$("#navMain").addEventListener("click", ()=>{ setView(store.get("uneri.lastMain", "chart")); window.scrollTo(0, 0); });
-$("#navPop").addEventListener("click", ()=>{ if (TABS[view]) store.set("uneri.lastMain", view); setView("pop"); window.scrollTo(0, 0); });
-$("#navSearch").addEventListener("click", ()=>{ if (TABS[view]) store.set("uneri.lastMain", view); setView("search"); window.scrollTo(0, 0); $("#searchInput").focus(); });
-$("#navLots").addEventListener("click", ()=>{ if (TABS[view]) store.set("uneri.lastMain", view); setView("lots"); window.scrollTo(0, 0); });
-$("#bellBtn").addEventListener("click", ()=>{ if (TABS[view]) store.set("uneri.lastMain", view); setView("alerts"); window.scrollTo(0, 0); });
+const go = v => { setView(v); window.scrollTo(0, 0); };
+$("#navFind").addEventListener("click", ()=>go(lastFind()));
+$("#navWatch").addEventListener("click", ()=>go("watch"));
+$("#navLots").addEventListener("click", ()=>go("lots"));
+$("#bellBtn").addEventListener("click", ()=>go("alerts"));
 $("#popBar").addEventListener("click", e=>{
   popLimit = 50;
   if (e.target.closest("#pSafe")){ cfg.psafe = !cfg.psafe; return changed(); }
@@ -1606,8 +1886,8 @@ $("#list").addEventListener("click", e=>{
   if (!e.target.closest("#popMore")) return;
   const y = window.scrollY; popLimit += 50; render(); window.scrollTo(0, y);
 });
-Object.entries(TABS).forEach(([k,id])=>$(id).addEventListener("click", ()=>setView(k)));
-{ const v = store.get("uneri.view", "chart"); if (TABS[v] || v === "pop" || v === "search" || v === "lots" || v === "alerts") view = v; }
+Object.entries(FIND).forEach(([k,id])=>$(id).addEventListener("click", ()=>{ setView(k); if (k === "search") $("#searchInput").focus(); }));
+{ const v = store.get("uneri.view", "chart"); if (TITLE[v]) view = v; }
 $("#spanSeg").addEventListener("click", e=>{
   const b = e.target.closest(".chipbtn"); if (!b) return;
   cfg.span = Number(b.dataset.v); changed();
@@ -1639,14 +1919,8 @@ $("#chartBar").addEventListener("click", e=>{
   changed();
 });
 
-function toggleStar(code){
-  watch.has(code) ? watch.delete(code) : watch.add(code);
-  store.set("uneri.watch", [...watch]);
-  document.querySelectorAll(`[data-star="${CSS.escape(code)}"]`).forEach(b=>b.setAttribute("aria-pressed", watch.has(code)));
-  if (window.Lots) Lots.saveWatch([...watch]);
-  if (!watch.has(code) && wtarget[code] != null) setTarget(code, "");
-  if (view==="watch") render();
-}
+// ★を押したとき: 付いていなければ入力画面を開き、付いていれば外す
+function toggleStar(code){ if (watch.has(code)) removeStar(code); else openStarSheet(code); }
 // Firebaseの★を画面に反映する(他の端末での変更も届く)
 function applyWatch(codes){
   const same = codes.length === watch.size && codes.every(c => watch.has(c));
@@ -1654,9 +1928,15 @@ function applyWatch(codes){
   store.set("uneri.watch", codes);
   if (same) return;
   document.querySelectorAll("[data-star]").forEach(b=>b.setAttribute("aria-pressed", watch.has(b.dataset.star)));
-  if (view==="watch" || (view==="search" && !searchQ.trim())) render();
+  if (view==="watch") render();
 }
 $("#list").addEventListener("click", e=>{
+  const wt = e.target.closest("[data-wtab]");
+  if (wt){ wtab = wt.dataset.wtab; store.set("uneri.wtab", wtab); wOpen = null; return render(); }
+  const wo = e.target.closest("[data-wopen]");
+  if (wo){ e.stopPropagation(); wOpen = wOpen === wo.dataset.wopen ? null : wo.dataset.wopen; return render(); }
+  const ws = e.target.closest("[data-wsave]");
+  if (ws){ e.stopPropagation(); return saveWatchDetail(ws.dataset.wsave); }
   if (e.target.closest("[data-wtrow]")){ e.stopPropagation(); return; }
   const j = e.target.closest("[data-jump]");
   if (j){
@@ -1670,6 +1950,10 @@ $("#list").addEventListener("click", e=>{
   const c = e.target.closest(".card"); if (c) openDetail(c.dataset.c);
 });
 $("#list").addEventListener("change", e=>{
+  const so = e.target.closest("[data-wsort]");
+  if (so){ wsort = so.value; store.set("uneri.wsort", wsort); return render(); }
+  const sel = e.target.closest("select[data-wst]");
+  if (sel){ setWStatus(sel.dataset.wst, sel.value); return render(); }
   const i = e.target.closest("[data-wt]"); if (!i) return;
   const code = i.dataset.wt;
   setTarget(code, i.value);
@@ -1694,8 +1978,12 @@ $("#dBody").addEventListener("click", e=>{
   const tg = e.target.closest("[data-settgt]");
   if (tg){
     const code = tg.dataset.settgt;
-    if (!watch.has(code)) toggleStar(code);
-    setTarget(code, tg.dataset.v);
+    if (!watch.has(code)) addStar(code, {tgt: numIn(tg.dataset.v)});
+    else {
+      if (wmeta[code] && wtarget[code] !== numIn(tg.dataset.v)) logMeta(wmeta[code], `目標を${yen(numIn(tg.dataset.v))}に設定`);
+      setTarget(code, tg.dataset.v);
+      if (wmeta[code]) saveMeta();
+    }
     tg.textContent = `★の目標を ${yen(wtarget[code])} にしました`;
     if (view === "watch") render();
     return;
@@ -1710,12 +1998,16 @@ window.addEventListener("popstate", route);
 window.addEventListener("hashchange", route);
 function route(){
   const h = location.hash;
-  if (h === "#main" && !TABS[view]) setView(store.get("uneri.lastMain", "chart"));
-  if (h === "#popular" && view !== "pop"){ if (TABS[view]) store.set("uneri.lastMain", view); setView("pop"); }
-  if (h === "#search" && view !== "search"){ if (TABS[view]) store.set("uneri.lastMain", view); setView("search"); }
-  if (h === "#lots" && view !== "lots"){ if (TABS[view]) store.set("uneri.lastMain", view); setView("lots"); }
-  if ((h === "#alerts" || h === "#settings") && view !== "alerts"){ if (TABS[view]) store.set("uneri.lastMain", view); closeDetail(); setView("alerts"); }
-  if (h === "#conditions") setPanel(true);
+  // ほかのページや通知からのリンク。#main と #popular は以前のリンク用
+  const to = {"#search": FIND[view] ? view : lastFind(), "#main": "chart", "#popular": "pop", "#watch": "watch", "#lots": "lots", "#alerts": "alerts", "#settings": "alerts"}[h];
+  if (to || h === "#conditions"){
+    closeDetail();
+    if (to && to !== view) setView(to);
+    if (h === "#conditions") setPanel(true);
+    // 行き先の印は消しておく(あとで「戻る」を押したときに、このページへ飛ばないように)
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    return;
+  }
   if (h.startsWith("#c") && DATA) openDetail(h.slice(2), false); else closeDetail();
 }
 document.addEventListener("keydown", e=>{ if (e.key==="Escape" && !$("#sheet").hidden) $("#dBack").click(); });
@@ -1768,6 +2060,8 @@ function boot(data){
     setWatch: applyWatch,
     getTargets: () => ({...wtarget}),
     setTargets: applyTargets,
+    getMeta: () => JSON.parse(JSON.stringify(wmeta)),
+    setMeta: applyMeta,
   });
   if (window.Alerts) Alerts.init({ data: () => DATA, openDetail: code => openDetail(code) });
   syncControls(); setView(view); route();
