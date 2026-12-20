@@ -77,18 +77,6 @@ header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
 .now .sub{font-size:12px;color:var(--ink-2)}
 .lead{margin:0;font-size:14px;line-height:1.7}
 .lead b{color:var(--ai)}
-.blist{display:grid;gap:8px}
-.brow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--sheet)}
-.brow:hover{border-color:var(--ai)}
-.brow .nm{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brow .cd{font-size:12px;color:var(--ink-3);margin-right:6px;font-weight:400}
-.brow .mt{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--ink-2)}
-.brow .mt b{color:var(--ink);font-weight:700}
-.brow .nm{grid-column:1;grid-row:1}
-.brow svg{width:92px;height:32px;display:block;grid-column:2;grid-row:1}
-.brow .sub{font-size:12px;color:var(--ink-3);font-weight:400}
-.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.ctl .lab{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .pchip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid currentColor}
 
 /* 図 */
@@ -202,8 +190,6 @@ const PGROUPS = {
 const next = p => PHASES[(PHASES.indexOf(p) + 1) % 4];
 const pchip = p => p ? `<span class="pchip" style="color:${PCOLOR[p]}">${esc(p)}</span>` : "";
 let DATA = null, period = store.get("rot.period", 13);
-let bPhase = store.get("rot.bphase", null), bPos = store.get("rot.bpos", 30), bWave = store.get("rot.bwave", true), bMore = false;
-const kkey = s => String(s || "").replace(/[、､,，・･ 　]/g, "");
 
 /* ---------- セクターダイヤグラム ---------- */
 // 横軸=金利(左が低い・右が高い) 縦軸=景気(上が良い・下が悪い)。4つの象限が4つの局面で、時計回りに循環する
@@ -319,61 +305,6 @@ function sectorTable(mk){
 }
 
 /* ---------- ページ全体 ---------- */
-const spark = st => {
-  const c = (st.ch && st.ch.c || []).filter(v => v != null);
-  if (c.length < 2) return "";
-  const lo = Math.log(Math.min(...c)), hi = Math.log(Math.max(...c)), W = 92, H = 32;
-  const x = i => i / (c.length - 1) * (W - 4) + 2, y = v => H - 3 - (Math.log(v) - lo) / ((hi - lo) || 1) * (H - 6);
-  const d = c.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--ai)" stroke-width="1.3"/><circle cx="${x(c.length - 1)}" cy="${y(c[c.length - 1])}" r="2.6" fill="var(--rise)"/></svg>`;
-};
-/* ---------- 局面ごとの底値圏の銘柄 ---------- */
-function bottomSection(cur, mk){
-  if (!DATA.stocks || !mk) return "";
-  // 業種 → セクター(グループ) → 局面
-  const g2p = {}, s2g = {};
-  mk.groups.forEach(g => { g2p[g.name] = g.phase; g.sectors.forEach(x => s2g[kkey(x)] = g.name); });
-  const ph = bPhase && PHASES.includes(bPhase) ? bPhase : (cur ? next(cur) : "回復期");
-  const cond = Object.assign({tr: -5, tv: 10, mkt: ["プライム", "スタンダード", "グロース"]}, store.get("uneri.cfg", {}));   // 共通の「条件」
-  const rows = DATA.stocks.filter(st => {
-    if (st.x10) return false;                           // 10年分のデータがない銘柄
-    if (!cond.mkt.includes(st.m)) return false;
-    if (cond.tv > 0 && (st.tv == null || st.tv < cond.tv)) return false;
-    const g = s2g[kkey(st.s)];
-    if (!g || g2p[g] !== ph) return false;
-    if (st.pos * 100 > bPos) return false;
-    if (bWave && (st.sw || 0) < 3) return false;
-    if (st.tr != null && st.tr * 100 < cond.tr) return false;   // 10年ずっと下げている銘柄は外す
-    return true;
-  }).sort((a, b) => a.pos - b.pos);
-  const shown = bMore ? rows : rows.slice(0, 15);
-  const tag = p => p === cur ? "いま" : cur && p === next(cur) ? "次" : "";
-  const dv = v => v == null ? "–" : v === 0 ? "無配" : Number(v).toLocaleString("ja-JP", {maximumFractionDigits: 2}) + "円";
-  return `<section class="sec" id="bottoms">
-    <h2>底値圏の銘柄 <span>10年チャートの安値に近い順</span></h2>
-    <div class="seg" role="group" aria-label="局面">${PHASES.map(p =>
-      `<button class="chipbtn" data-bp="${p}" aria-pressed="${p === ph}">${p}${tag(p) ? `(${tag(p)})` : ""}</button>`).join("")}</div>
-    <div class="ctl">
-      <span class="lab">10年位置</span>
-      <div class="seg">${[15, 30, 45].map(v => `<button class="chipbtn" data-bpos="${v}" aria-pressed="${v === bPos}">${v}%以下</button>`).join("")}</div>
-      <button class="chipbtn" data-bwave aria-pressed="${bWave}">うねり型だけ(谷3回以上)</button>
-    </div>
-    <p class="note">${esc(ph)}のセクター(${PGROUPS[ph].join("・")})から <b class="num">${rows.length}</b> 銘柄。タップすると、うねり底スクリーナーで詳しく見られます。</p>
-    ${rows.length ? `<div class="blist">${shown.map(st => `<a class="brow" href="index.html#c${encodeURIComponent(st.c)}">
-        <span class="nm"><span class="cd">${esc(st.c)}</span>${esc(st.n)}<br><span class="sub">${esc(s2g[kkey(st.s)])} · ${esc(st.s)} · ${Number(st.p).toLocaleString("ja-JP")}円</span></span>
-        ${spark(st)}
-        <span class="mt"><span>10年位置 <b>${(st.pos * 100).toFixed(0)}%</b></span><span>谷 <b>${st.sw}回</b></span>
-          ${st.eq != null ? `<span>自己資本 <b>${(st.eq * 100).toFixed(0)}%</b></span>` : ""}<span>年間配当(予) <b>${dv(st.dv)}</b></span>
-          ${st.mr != null ? `<span>信用倍率 <b>${st.mr.toFixed(2)}倍</b></span>` : ""}
-          ${st.earn && st.earn.rows ? (() => { const op = st.earn.rows.find(r => r[0] === "営業利益"), y = op ? op[2] : null;
-            return `<span>決算(${esc(st.earn.dt.slice(5).replace("-", "/"))}・${esc(st.earn.pt)}) 営業益 <b class="${y == null ? "" : y >= 0 ? "up" : "dn"}">${y == null ? "–" : (y > 0 ? "+" : "") + (y * 100).toFixed(0) + "%"}</b></span>`; })() : ""}
-          ${st.mc != null ? `<span>時価総額 <b>${oku(st.mc)}</b>${st.dh != null ? `(高値から ${okuS(st.mc - st.mc / (1 + st.dh))})` : ""}</span>` : ""}</span>
-      </a>`).join("")}</div>
-      ${rows.length > shown.length ? `<button class="btn" data-bmore style="justify-self:start">残り ${rows.length - shown.length} 銘柄も表示</button>` : ""}`
-      : `<p class="note">条件に合う銘柄がありません。10年位置を広げるか、「うねり型だけ」を外してください。</p>`}
-  </section>`;
-}
-
 const PERIODS = [[4, "1か月"], [13, "3か月"], [26, "半年"], [52, "1年"]];
 function periodSeg(){
   return `<div class="seg" role="group" aria-label="比べる期間">${PERIODS.map(([k, l]) =>
@@ -433,9 +364,6 @@ function render(){
     </section>`;
   }
 
-  // 3.5 底値圏の銘柄
-  html += bottomSection(cur, mk);
-
   // 4. 指標の数値
   if (macro){
     html += `<section class="sec">
@@ -489,11 +417,6 @@ function render(){
   $("#body").innerHTML = html;
 }
 document.addEventListener("click", e => {
-  const bp = e.target.closest("[data-bp]"), bpos = e.target.closest("[data-bpos]");
-  if (bp){ bPhase = bp.dataset.bp; bMore = false; store.set("rot.bphase", bPhase); return keepScroll(); }
-  if (bpos){ bPos = Number(bpos.dataset.bpos); store.set("rot.bpos", bPos); return keepScroll(); }
-  if (e.target.closest("[data-bwave]")){ bWave = !bWave; store.set("rot.bwave", bWave); return keepScroll(); }
-  if (e.target.closest("[data-bmore]")){ bMore = true; return keepScroll(); }
   const b = e.target.closest("[data-p]"); if (!b) return;
   period = Number(b.dataset.p); store.set("rot.period", period); keepScroll();
 });
