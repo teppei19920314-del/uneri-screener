@@ -26,7 +26,8 @@ class Resp:
 
 
 class Session:
-    def __init__(self, login=200, take=200):
+    def __init__(self, login=200, take=200, lots=()):
+        self.lots = lots
         self.login, self.take, self.sent = login, take, None
 
     def post(self, url, json=None, headers=None, **k):
@@ -36,6 +37,11 @@ class Session:
         return Resp(self.take, {"ok": True, "stars": sum(1 for r in json["rows"] if r.get("star")), "total": len(json["rows"])})
 
     def get(self, url, **k):
+        if url.endswith("/lots"):
+            if self.lots is None:
+                return Resp(500, {})
+            f = lambda v: {"booleanValue": v} if isinstance(v, bool) else {"stringValue": v} if isinstance(v, str) else {"doubleValue": v}
+            return Resp(200, {"documents": [{"name": f"x/{i}", "fields": {a: f(b) for a, b in d.items()}} for i, d in enumerate(self.lots)]})
         if url.endswith("watchTargets"):
             return Resp(200, {"fields": {"t": {"mapValue": {"fields": {"0002": {"integerValue": "120"}}}}}})
         return Resp(200, {"fields": {"codes": {"arrayValue": {"values": [{"stringValue": "0002"}, {"stringValue": "9999"}]}}}})
@@ -52,7 +58,7 @@ class TestG2(unittest.TestCase):
             m = mock.patch.object(g2, name, f)
             m.start()
             self.addCleanup(m.stop)
-        g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.2), stock("0002", 0.9), stock("0003", 0.1, sw=4),
+        g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.2), stock("0002", 0.9, p=190.0, sup=0.9), stock("0003", 0.1, sw=4),
                                                          stock("0004", 0.1, sw=2), stock("0005", 0.1, tv=None)]})
 
     def test_top_and_stars(self):
@@ -82,13 +88,13 @@ class TestG2(unittest.TestCase):
         low.loc["2020-06-05", "0002"] = 70     # 期間の外は残す
         self.assertEqual(g2.floors(low), {"0001": 80.0, "0002": 70.0})
 
-    def test_order_by_waves(self):
+    def test_order_by_distance(self):
         weeks = pd.date_range("2020-01-10", "2026-12-25", freq="W-FRI")
-        low = pd.DataFrame({"0001": 100.0, "0002": 100.0, "0003": 105.0, "0004": 60.0}, index=weeks)
+        low = pd.DataFrame({"0001": 100.0, "0002": 100.0, "0003": 105.0, "0004": 84.0}, index=weeks)
         g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.1), stock("0002", 0.1, sw=6), stock("0003", 0.1, sw=4),
                                                          stock("0004", 0.9, sw=9)]}, low)
         d = self.kept["d"]
-        self.assertEqual(d["top"], ["0002", "0003", "0001"])  # 0004 は底から遠い
+        self.assertEqual(d["top"], ["0003", "0002", "0001"])  # 0004 は底の1.3倍より上。同じ近さなら、うねりの多い順
         self.assertEqual(d["stocks"][2]["fl"], 105.0)
 
     def test_negative_equity(self):
@@ -98,6 +104,22 @@ class TestG2(unittest.TestCase):
         s = Session()
         g2.run(ENV, s)
         self.assertIn(("0002", True), [(r["c"], r.get("star")) for r in s.sent[1]["rows"]])  # ★は外さない
+
+    def test_lots(self):
+        s = Session(lots=[{"code": "0005", "name": "旧名", "target": 90.0, "shares": 100.0, "done": False, "order": 2.0},
+                          {"code": "0002", "target": 120.0, "shares": 200.0, "done": True, "order": 1.0},
+                          {"code": "9998", "name": "一覧にない会社", "done": False, "order": 3.0}, {"code": "", "order": 4.0}])
+        g2.run(ENV, s)
+        self.assertEqual(s.sent[1]["lots"], [{"c": "0002", "n": "会社0002", "t": 120.0, "q": 200.0, "d": True},
+                                             {"c": "0005", "n": "会社0005", "t": 90.0, "q": 100.0, "d": False},
+                                             {"c": "9998", "n": "一覧にない会社", "d": False}])
+        self.assertIn("0005", [r["c"] for r in s.sent[1]["rows"]])
+
+    def test_lots_failure_keeps_stars(self):
+        s = Session(lots=None)
+        self.assertIn("(ロットは読めませんでした", g2.run(ENV, s))
+        self.assertTrue(s.sent[1]["stars"])
+        self.assertIsNone(s.sent[1]["lots"])
 
     def test_not_set(self):
         self.assertIn("未設定", g2.run({}))

@@ -1,10 +1,10 @@
-"""G2連携: 毎日の更新のあとに、★の銘柄とうねり底の上位を、自分の「監視リスト」アプリ(Even G2用)へ送る。
+"""G2連携: 毎日の更新のあとに、★の銘柄・うねり底の上位・ロット管理の行を、自分の「監視リスト」アプリ(Even G2用)へ送る。
 
 必要な設定(GitHubのSecrets)
   G2_LINK … 監視リストアプリの「設定」→「うねり底とつなぐ」で作った文字列
-  NOTIFY_EMAIL / NOTIFY_PASSWORD(と変数 FIREBASE_CONFIG) … ★と目標価格を読むため(通知と同じもの)
+  NOTIFY_EMAIL / NOTIFY_PASSWORD(と変数 FIREBASE_CONFIG) … ★と目標価格、ロット管理を読むため(通知と同じもの)
 
-G2_LINK がなければ何もしない。★を読めなかったときは、うねり底の上位だけを送る(前回の★は受け取る側に残る)。
+G2_LINK がなければ何もしない。★やロットを読めなかったときは、読めた分だけを送る(前回の★とロットは受け取る側に残る)。
 """
 from __future__ import annotations
 
@@ -18,7 +18,9 @@ from .util import read_json_gz, write_json_gz
 
 INPUT = WORK / "g2-input.json.gz"
 TOP = 30
+NEAR = 1.3  # 株価が底の何倍までを「うねり底」に出すか
 MAX_STARS = 200
+MAX_LOTS = 200
 TEN_YEARS = 522  # 週
 MIN_WEEKS = 8
 # 会社の事情ではなく、外からの出来事で市場全体が急に下げた期間。「底」の計算から除く。
@@ -51,24 +53,26 @@ def fields(s: dict) -> dict:
     return {k: v for k, v in out.items() if v is not None and v is not False}
 
 
+def over(s: dict) -> float:
+    """株価が底の何倍か。底は fl(特別な下げを除いた最安値)、なければ10年安値。"""
+    base = s.get("fl") or s.get("lo")
+    return s["p"] / base if s.get("p") and base else 99.0
+
+
 def at_bottom(s: dict) -> bool:
-    """「うねり底」の画面の初期設定(10年)と同じ条件。ただし位置は、特別な下げを除いた底(fl)から測り、
-    債務超過(自己資本比率がマイナス)の会社は外す。
-    index.html の passesChart と DEFAULTS を直すときは、ここも直す。"""
-    pos, tr, fl, hi, p = s.get("pos"), s.get("tr"), s.get("fl"), s.get("hi"), s.get("p")
-    if fl and hi and p and hi > fl:
-        pos = (p - fl) / (hi - fl)
+    """底の NEAR 倍までの銘柄。うねりの回数・波の大きさ・傾き・売買代金は「うねり底」の画面の初期設定(10年)と同じ
+    (index.html の passesChart と DEFAULTS を直すときは、ここも直す)。債務超過(自己資本比率がマイナス)の会社は外す。"""
     if s.get("eq") is not None and s["eq"] < 0:
         return False
-    return (pos is not None and pos <= 0.30 and (s.get("sw") or 0) >= 3 and (s.get("amp") or 0) >= 0.5
+    tr = s.get("tr")
+    return (over(s) <= NEAR and (s.get("sw") or 0) >= 3 and (s.get("amp") or 0) >= 0.5
             and (tr is None or tr >= -0.05) and s.get("tv") is not None and s["tv"] >= 10
             and s.get("m") in ("プライム", "スタンダード", "グロース"))
 
 
 def order(s: dict) -> tuple:
-    """うねり(谷)の回数が多い順。同じ回数なら、底に近い順。"""
-    base = s.get("fl") or s.get("lo")
-    return -(s.get("sw") or 0), s["p"] / base if base else 99, s["c"]
+    """底に近い順。同じなら、うねり(谷)の回数が多い順。"""
+    return round(over(s), 4), -(s.get("sw") or 0), s["c"]
 
 
 def save_input(data: dict, low=None) -> None:
@@ -79,7 +83,21 @@ def save_input(data: dict, low=None) -> None:
                           "stocks": [fields(s) for s in stocks]})
 
 
-def payload(data: dict, watch: list[str] | None, targets: dict) -> dict:
+def lot_lines(docs: list[dict]) -> list[dict]:
+    """ロット管理の行 → {c コード, n 銘柄名, t 購入金額(1株), q 株数, d 購入済}。並びは画面と同じ。"""
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None
+    out = []
+    for d in sorted(docs, key=lambda d: num(d.get("order")) or 0):
+        code = str(d.get("code") or "").strip().upper()
+        if not re.fullmatch(r"[0-9][0-9A-Z]{3}", code):
+            continue
+        r = {"c": code, "n": str(d.get("name") or "")[:40], "t": num(d.get("target")), "q": num(d.get("shares")),
+             "d": d.get("done") is True}
+        out.append({k: v for k, v in r.items() if v is not None and v != ""})
+    return out[:MAX_LOTS]
+
+
+def payload(data: dict, watch: list[str] | None, targets: dict, lots: list[dict] | None = None) -> dict:
     by = {s["c"]: s for s in data["stocks"]}
     rows = {c: {**by[c], "rank": i + 1} for i, c in enumerate(data["top"])}
     for c in list(dict.fromkeys(watch or []))[:MAX_STARS]:
@@ -90,7 +108,11 @@ def payload(data: dict, watch: list[str] | None, targets: dict) -> dict:
         t = targets.get(c)
         if isinstance(t, (int, float)) and not isinstance(t, bool) and t > 0:
             r["tgt"] = t
-    return {"asof": data["asof"], "stars": watch is not None, "rows": list(rows.values())}
+    for x in lots or []:
+        if x["c"] in by:
+            rows.setdefault(x["c"], dict(by[x["c"]]))
+            x["n"] = by[x["c"]]["n"]
+    return {"asof": data["asof"], "stars": watch is not None, "rows": list(rows.values()), "lots": lots}
 
 
 def run(env: dict, session=None) -> str:
@@ -105,7 +127,7 @@ def run(env: dict, session=None) -> str:
         return "送るデータがありません"
     from .main import parse_firebase_config
 
-    watch, targets, note = None, {}, ""
+    watch, targets, lots, note = None, {}, None, ""
     cfg = parse_firebase_config(env.get("FIREBASE_CONFIG"))
     if cfg and env.get("NOTIFY_EMAIL") and env.get("NOTIFY_PASSWORD"):
         try:
@@ -113,11 +135,12 @@ def run(env: dict, session=None) -> str:
             fs = Firestore(cfg["projectId"], token, session)
             targets = (fs.get(f"users/{uid}/settings/watchTargets") or {}).get("t") or {}
             watch = (fs.get(f"users/{uid}/settings/watch") or {}).get("codes") or []
+            lots = lot_lines([d for _, d in fs.list(f"users/{uid}/lots")])
         except Exception as e:
-            note = f"(★は読めませんでした: {type(e).__name__})"
+            note = f"({'★とロット' if watch is None else 'ロット'}は読めませんでした: {type(e).__name__})"
     else:
-        note = "(★は未設定: NOTIFY_EMAIL・NOTIFY_PASSWORD・FIREBASE_CONFIG)"
-    r = (session or requests.Session()).post(m[1] + "/api/uneri", json=payload(data, watch, targets), timeout=30,
+        note = "(★とロットは未設定: NOTIFY_EMAIL・NOTIFY_PASSWORD・FIREBASE_CONFIG)"
+    r = (session or requests.Session()).post(m[1] + "/api/uneri", json=payload(data, watch, targets, lots), timeout=30,
                                              headers={"Authorization": f"Bearer {m[2]}"}, allow_redirects=False)
     if r.status_code != 200:
         why = "鍵が違います。監視リストアプリの設定で作り直してください" if r.status_code == 401 else "受け取る側のエラー"
