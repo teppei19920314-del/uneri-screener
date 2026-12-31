@@ -191,7 +191,7 @@
     const groups = new Map();
     sorted().forEach(l => { const g = groups.get(l.code) || []; g.push(l); groups.set(l.code, g); });
     const cards = [...groups.values()].map(list => {
-      const l0 = list[0], code = l0.code, s = stock(code), price = s ? s.p : null, gid = esc(l0.id);
+      const l0 = list[0], code = l0.code, s = stock(code), price = s ? s.p : null, gid = esc(l0.id), floors = api.floors(code);
       const lines = list.map(l => {
         const amt = amount(l), pl = l.done && price && amt ? (price - l.target) * l.shares : null;
         return `<div class="lotline">
@@ -200,6 +200,7 @@
             <label>株数<input class="lotin" id="s-${esc(l.id)}" data-id="${esc(l.id)}" data-f="shares" type="text" inputmode="numeric" autocomplete="off" value="${esc(fmt(l.shares))}"></label>
             <label class="lotdone">購入済<input type="checkbox" data-lot-done="${esc(l.id)}" ${l.done ? "checked" : ""}></label>
           </div>
+          ${fillHtml(l, floors)}
           <div class="lotfoot">
             <span>${amt ? "計 " + int(amt) + "円" : ""}${pl != null ? ` · 含み損益 <b class="${pl >= 0 ? "up" : "dn"}">${smoney(pl)}円</b>` : ""}</span>
             <button class="lotdel" type="button" data-lot-del="${esc(l.id)}">${state.armed === l.id ? "もう一度押すと削除" : "削除"}</button>
@@ -227,8 +228,19 @@
           <a href="https://finance.yahoo.co.jp/quote/${encodeURIComponent(code)}.T/chart" target="_blank" rel="noopener">株価を見る</a>
         </div></div>`;
     }).join("");
-    return cards || `<p class="note" style="margin:0">${state.loaded ? "下にコードを入れるか、銘柄の詳細画面の「購入計画に追加」から追加できます。" : "読み込み中です…"}</p>`;
+    const n = blanks().length;
+    return (n ? `<button class="btn" type="button" id="lotFillAll">金額が空の予定に、底をまとめて入れる(${n}件)</button>` : "") + cards || `<p class="note" style="margin:0">${state.loaded ? "下にコードを入れるか、銘柄の詳細画面の「購入計画に追加」から追加できます。" : "読み込み中です…"}</p>`;
   }
+  // 購入前の行に出す、底値を入れるボタン。入力済みの金額を変えるときは、もう一度押してもらう
+  function fillHtml(l, floors) {
+    if (l.done || !floors.length) return "";
+    return `<div class="lotauto"><span>底値を入れる</span>${floors.map(([name, v]) => {
+      const armed = state.armed === `fill:${l.id}:${v}`;
+      return `<button class="lotfill${armed ? " warn" : ""}" type="button" data-lot-fill="${esc(l.id)}" data-v="${v}" aria-pressed="${+l.target === v}">${armed ? `もう一度押すと${esc(fmt(v))}に変更` : `${esc(name)} ${esc(fmt(v))}`}</button>`;
+    }).join("")}</div>`;
+  }
+  // 金額が空の予定と、そこに入れる底
+  const blanks = () => sorted().filter(l => !l.done && !(l.target > 0)).map(l => [l, (api.floors(l.code).find(f => f[0] === "底") || [])[1]]).filter(x => x[1]);
   function analysisHtml() {
     const held = byCode().filter(o => o.s > 0);
     if (!held.length) return `<p class="note" style="margin:0">購入済にした銘柄の損益と分析がここに出ます。</p>`;
@@ -293,7 +305,8 @@
         <section class="sec"><h3>購入計画 <span>株価は毎日の更新時の終値</span></h3>
           <div id="lotPlan" class="lotlist"></div>
           <label class="lotadd">銘柄を追加<input class="lotcode" id="lotNew" maxlength="4" autocomplete="off" placeholder="コード"></label>
-          <p class="note" style="margin:0">購入金額(1株あたり)と株数を入れると、チェックなしは予定、チェックありは購入済として集計します。株数は100株単位です。</p></section>
+          <p class="note" style="margin:0">購入金額(1株あたり)と株数を入れると、チェックなしは予定、チェックありは購入済として集計します。株数は100株単位です。</p>
+          <p class="note" style="margin:0">「底」は、コロナなど市場全体の急落を除いた、過去10年でいちばん安い値段です。そこまで下がる保証も、そこで止まる保証もありません。</p></section>
         <section class="sec"><h3>保有銘柄の分析 <span>タップで詳細</span></h3><div id="lotAnalysis" class="lotlist"></div></section>
         <section class="sec"><h3>銘柄別(予定を含む)</h3><div id="lotSummary"></div></section>
         <section class="sec"><h3>データ</h3>
@@ -428,6 +441,21 @@
       if (state.armed !== id) { state.armed = id; renderPlan(); return; }
       state.armed = null;
       backend.remove(id).catch(failed);
+      return;
+    }
+    const fill = t.closest && t.closest("[data-lot-fill]");
+    if (fill && backend) {
+      const id = fill.dataset.lotFill, v = +fill.dataset.v, l = state.lots.find(x => x.id === id), key = `fill:${id}:${v}`;
+      if (!l || l.done || +l.target === v) return;
+      if (l.target > 0 && state.armed !== key) { state.armed = key; renderPlan(); return; }
+      state.armed = null;
+      backend.update(id, { target: v }).then(() => toast(`${nameOf(l.code)}の購入金額に${fmt(v)}円を入れました`)).catch(failed);
+      return;
+    }
+    if (t.id === "lotFillAll" && backend) {
+      const list = blanks();
+      if (!list.length || !window.confirm(`金額が空の予定${list.length}件に、それぞれの底を入れます。入力済みの金額は変えません。よろしいですか?`)) return;
+      Promise.all(list.map(([l, v]) => backend.update(l.id, { target: v }))).then(() => toast(`${list.length}件に底を入れました`)).catch(failed);
       return;
     }
     if (t.id === "lotOut") return backend.signOut().catch(failed);

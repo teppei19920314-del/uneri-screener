@@ -75,9 +75,14 @@ def order(s: dict) -> tuple:
     return round(over(s), 4), -(s.get("sw") or 0), s["c"]
 
 
-def save_input(data: dict, low=None) -> None:
+def with_floors(data: dict, low=None) -> dict:
+    """銘柄に底(fl)を付ける。画面のロット管理の「底」ボタンと、メガネの両方で使う。"""
     fl = floors(low) if low is not None else {}
-    stocks = [{**s, "fl": min(fl[s["c"]], s["p"])} if s["c"] in fl and s.get("p") else s for s in data["stocks"]]
+    return {**data, "stocks": [{**s, "fl": min(fl[s["c"]], s["p"])} if s["c"] in fl and s.get("p") else s for s in data["stocks"]]}
+
+
+def save_input(data: dict, low=None) -> None:
+    stocks = with_floors(data, low)["stocks"]
     top = sorted((s for s in stocks if at_bottom(s)), key=order)[:TOP]
     write_json_gz(INPUT, {"asof": data["asof"], "top": [s["c"] for s in top],
                           "stocks": [fields(s) for s in stocks]})

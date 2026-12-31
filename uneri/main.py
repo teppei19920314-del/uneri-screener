@@ -157,6 +157,12 @@ def publish(data: dict, out: Path, password: str | None, low=None) -> None:
     (out / ".nojekyll").write_text("")
     write_firebase_config(out, os.environ.get("FIREBASE_CONFIG"))
     write_push_config(out)
+    from . import g2, notify
+
+    try:
+        data = g2.with_floors(data, low)
+    except Exception as e:  # 底を計算できなくても、更新は続ける(画面の「底」ボタンが出ないだけ)
+        log(f"底の計算に失敗: {type(e).__name__}")
     if password:
         size = write_encrypted(out, data, password)
         log(f"公開用データ: {len(data['stocks'])}銘柄、暗号文 {size / 1e6:.2f}MB")
@@ -167,8 +173,6 @@ def publish(data: dict, out: Path, password: str | None, low=None) -> None:
         (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
                                        encoding="utf-8")
     # 通知の判定用(公開しない作業フォルダに置く)
-    from . import g2, notify
-
     notify.save_input(data)
     try:
         g2.save_input(data, low)

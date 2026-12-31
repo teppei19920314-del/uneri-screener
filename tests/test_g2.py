@@ -88,6 +88,16 @@ class TestG2(unittest.TestCase):
         low.loc["2020-06-05", "0002"] = 70     # 期間の外は残す
         self.assertEqual(g2.floors(low), {"0001": 80.0, "0002": 70.0})
 
+    def test_floors_for_the_page(self):
+        weeks = pd.date_range("2020-01-10", "2026-12-25", freq="W-FRI")
+        low = pd.DataFrame({"0001": 90.0, "0002": 500.0}, index=weeks)
+        low.loc["2020-03-13", "0001"] = 50  # コロナの週は使わない
+        data = {"asof": "2026-12-30", "stocks": [stock("0001", 0.1), stock("0002", 0.1), stock("0003", 0.1)]}
+        got = g2.with_floors(data, low)
+        self.assertEqual([s.get("fl") for s in got["stocks"]], [90.0, got["stocks"][1]["p"], None])  # 株価より上にはしない
+        self.assertNotIn("fl", data["stocks"][0])
+        self.assertEqual(g2.with_floors(data)["stocks"], data["stocks"])
+
     def test_order_by_distance(self):
         weeks = pd.date_range("2020-01-10", "2026-12-25", freq="W-FRI")
         low = pd.DataFrame({"0001": 100.0, "0002": 100.0, "0003": 105.0, "0004": 84.0}, index=weeks)
