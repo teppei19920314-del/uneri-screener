@@ -397,6 +397,17 @@ def main() -> int:
     if path:
         with open(path, "a", encoding="utf-8") as f:
             f.write(f"- プッシュ通知: {result}\n")
+    # Even G2用の「監視リスト」アプリへ(設定がなければ何もしない)
+    try:
+        from . import g2
+
+        result = g2.run(os.environ)
+    except Exception as e:
+        result = f"失敗: {type(e).__name__}"
+    log("G2へ送る: " + result)
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"- G2へ送る: {result}\n")
     return 0
 
 

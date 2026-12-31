@@ -167,9 +167,10 @@ def publish(data: dict, out: Path, password: str | None) -> None:
         (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
                                        encoding="utf-8")
     # 通知の判定用(公開しない作業フォルダに置く)
-    from .notify import save_input
+    from . import g2, notify
 
-    save_input(data)
+    notify.save_input(data)
+    g2.save_input(data)
 
 
 def summary(data: dict, status: dict) -> None:
