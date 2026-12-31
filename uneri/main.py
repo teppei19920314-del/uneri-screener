@@ -150,7 +150,7 @@ def write_push_config(out: Path, env=None) -> bool:
     return True
 
 
-def publish(data: dict, out: Path, password: str | None) -> None:
+def publish(data: dict, out: Path, password: str | None, low=None) -> None:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(SITE, out)
@@ -170,7 +170,10 @@ def publish(data: dict, out: Path, password: str | None) -> None:
     from . import g2, notify
 
     notify.save_input(data)
-    g2.save_input(data)
+    try:
+        g2.save_input(data, low)
+    except Exception as e:  # メガネ用の準備で失敗しても、更新は続ける
+        log(f"G2用の準備に失敗: {type(e).__name__}")
 
 
 def summary(data: dict, status: dict) -> None:
@@ -197,7 +200,7 @@ def main(argv=None) -> int:
 
         inp, status = demo.make(n=args.demo_n, today=today_jst()), {"模擬データ": "OK"}
         data = build(inp)
-        publish(data, args.out or ROOT / "public-demo", password)
+        publish(data, args.out or ROOT / "public-demo", password, inp.panels["l"])
     else:
         # 平文で公開しないよう、何より先に確認して止める
         if not password:
@@ -217,7 +220,7 @@ def main(argv=None) -> int:
             print(f"銘柄数が少なすぎるため公開しません: {len(data['stocks'])}", file=sys.stderr)
             summary(data, status)
             return 1
-        publish(data, args.out or ROOT / "public", password)
+        publish(data, args.out or ROOT / "public", password, inp.panels["l"])
     summary(data, status)
     return 0
 

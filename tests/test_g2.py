@@ -1,6 +1,8 @@
 import unittest
 from unittest import mock
 
+import pandas as pd
+
 from uneri import g2
 
 LINK = "https://example.workers.dev/#un_" + "a" * 64
@@ -50,7 +52,7 @@ class TestG2(unittest.TestCase):
             m = mock.patch.object(g2, name, f)
             m.start()
             self.addCleanup(m.stop)
-        g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.2), stock("0002", 0.9), stock("0003", 0.1),
+        g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.2), stock("0002", 0.9), stock("0003", 0.1, sw=4),
                                                          stock("0004", 0.1, sw=2), stock("0005", 0.1, tv=None)]})
 
     def test_top_and_stars(self):
@@ -68,6 +70,34 @@ class TestG2(unittest.TestCase):
         s = Session(login=400)
         self.assertIn("読めませんでした", g2.run(ENV, s))
         self.assertFalse(s.sent[1]["stars"])
+
+    def test_floor_skips_shocks(self):
+        weeks = pd.date_range("2016-01-08", "2026-12-25", freq="W-FRI")
+        low = pd.DataFrame({"0001": 100.0, "0002": 100.0, "0003": float("nan")}, index=weeks)
+        low.loc["2016-06-10", "0001"] = 1      # 10年より前は見ない
+        low.loc["2020-03-20", "0001"] = 40     # コロナ
+        low.loc["2024-08-09", "0001"] = 50     # 急落
+        low.loc["2025-04-11", "0001"] = 55     # 関税
+        low.loc["2022-10-07", "0001"] = 80
+        low.loc["2020-06-05", "0002"] = 70     # 期間の外は残す
+        self.assertEqual(g2.floors(low), {"0001": 80.0, "0002": 70.0})
+
+    def test_order_by_waves(self):
+        weeks = pd.date_range("2020-01-10", "2026-12-25", freq="W-FRI")
+        low = pd.DataFrame({"0001": 100.0, "0002": 100.0, "0003": 105.0, "0004": 60.0}, index=weeks)
+        g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.1), stock("0002", 0.1, sw=6), stock("0003", 0.1, sw=4),
+                                                         stock("0004", 0.9, sw=9)]}, low)
+        d = self.kept["d"]
+        self.assertEqual(d["top"], ["0002", "0003", "0001"])  # 0004 は底から遠い
+        self.assertEqual(d["stocks"][2]["fl"], 105.0)
+
+    def test_negative_equity(self):
+        g2.save_input({"asof": "2026-12-30", "stocks": [stock("0001", 0.1, eq=-0.1), stock("0002", 0.1, eq=-0.1),
+                                                         stock("0003", 0.1, eq=0.0), stock("0004", 0.1)]})
+        self.assertEqual(self.kept["d"]["top"], ["0003", "0004"])
+        s = Session()
+        g2.run(ENV, s)
+        self.assertIn(("0002", True), [(r["c"], r.get("star")) for r in s.sent[1]["rows"]])  # ★は外さない
 
     def test_not_set(self):
         self.assertIn("未設定", g2.run({}))
