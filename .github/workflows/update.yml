@@ -107,4 +107,5 @@ jobs:
           NOTIFY_PASSWORD: ${{ secrets.NOTIFY_PASSWORD }}
           LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          G2_LINK: ${{ secrets.G2_LINK }}
         run: python -m uneri.notify
